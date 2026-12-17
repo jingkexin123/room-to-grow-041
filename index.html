@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="为成长预留空间 · Room to Grow。通过多角度摄影、装配分解和影片，观察可延长假体的关节结构与延长机构。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080c10">
+<meta name="color-scheme" content="dark">
+<title>为成长预留空间 · 可延长假体 | 春立医疗</title>
+<link rel="icon" href="images/chunli.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg class="icons" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.7a1.3 1.3 0 0 1 2-1.14l12.1 7.3a1.31 1.31 0 0 1 0 2.28L8 20.44a1.3 1.3 0 0 1-2-1.14Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.8"/><ellipse cx="12" cy="12" rx="4.5" ry="9.8"/><path d="M2 12h20"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="prints" viewBox="0 0 24 24"><rect x="5.5" y="3" width="16" height="14" rx="2"/><path d="m6 14 4-4 3.5 3.5 2.5-2.5 5 5M2 7v12a2 2 0 0 0 2 2h14"/><circle cx="16.5" cy="7.3" r="1"/></symbol>
+</defs></svg>
+<header id="bar">
+ <div class="navwrap">
+  <a class="brand" href="#home" aria-label="春立医疗"><img src="images/chunli.png" width="52" height="36" alt=""><strong data-en="Chunli Medical">春立医疗</strong></a>
+  <nav id="menu" aria-label="章节">
+   <a href="#views" data-en="Overview">产品全貌</a>
+   <a href="#photoEssay" data-en="Gallery">摄影图集</a>
+   <a href="#joint" data-en="Joint">精密关节</a>
+   <a href="#assembly" data-en="Assembly">结构设计</a>
+   <a href="#extension" data-en="Extension">延长原理</a>
+   <a href="#film" data-en="Full film">完整影片</a>
+  </nav>
+  <div class="tools">
+   <button id="language" aria-label="Switch to English"><svg><use href="#globe"/></svg><span>EN</span></button>
+   <button id="hamburger" aria-controls="menu" aria-expanded="false" aria-label="章节"><i></i><i></i></button>
+  </div>
+ </div>
+ <div id="progress"></div>
+</header>
+<main>
+ <section id="home" class="hero">
+  <div class="heroArt"><img fetchpriority="high" decoding="sync" src="images/hero.webp" srcset="images/hero-sm.webp 960w, images/hero.webp 2400w" sizes="(max-width: 720px) 100vw, 64vw" alt="可延长假体整机斜向视图" data-alt="Oblique view of the complete extendable prosthesis"></div>
+  <div class="heroText">
+   <p class="descriptor" data-en="Extendable prosthesis">可延长假体</p>
+   <h1 data-en="Room to Grow">为成长预留空间</h1>
+   <p class="subtitle" data-en="为成长预留空间">Room to Grow</p>
+   <button class="watch" data-film="short"><svg><use href="#play"/></svg><span data-en="Watch the short">播放短片</span><small data-en="00:16 · Silent">00:16 · 无声</small></button>
+  </div>
+  <a class="scroll" href="#views"><svg><use href="#arrow"/></svg><span data-en="Explore">向下探索</span></a>
+ </section>
+ <section class="gallery" id="views">
+  <div class="wrap galleryHead">
+   <h2 data-en="The complete prosthesis">产品全貌</h2>
+   <div class="viewActions">
+    <button id="studiesOpen" aria-haspopup="dialog"><svg><use href="#prints"/></svg><span data-en="Gallery">摄影图集</span></button>
+    <button class="zoom" data-full="iso" aria-label="放大整机"><span data-en="Enlarge">放大查看</span><svg><use href="#expand"/></svg></button>
+   </div>
+  </div>
+  <div class="viewstage" data-angle="iso">
+   <button class="artbutton" data-full="iso" aria-label="放大整机"><img id="viewImg" loading="lazy" src="images/iso.webp" width="2400" height="862" alt="等轴测视图" draggable="false"></button>
+   <a class="locator condyles" href="#joint"><span data-en="Knee joint">关节组件</span><svg><use href="#arrow"/></svg></a>
+   <a class="locator sleeve" href="#extension"><span data-en="Extension">延长机构</span><svg><use href="#arrow"/></svg></a>
+  </div>
+  <div class="chooser" id="viewsBar" role="group" aria-label="产品视角">
+   <button data-view="front" data-en="Front">正视</button><button data-view="side" data-en="Side">侧视</button><button data-view="iso" aria-pressed="true" data-en="Isometric">等轴测</button><button data-view="oblique" data-en="Oblique">斜向</button>
+  </div>
+ </section>
+ <div class="wrap" id="photoEssay" role="region" aria-labelledby="essayHeading">
+  <div class="galleryHead">
+   <h2 id="essayHeading" data-en="Studio photographs">产品摄影</h2>
+   <button id="allPhotos" aria-haspopup="dialog"><span data-en="View all 9 photos">查看全部 9 张</span><svg><use href="#arrow"/></svg></button>
+  </div>
+  <div class="photoGrid">
+   <button data-photo="profile" aria-haspopup="dialog">
+    <span class="print"><img loading="lazy" decoding="async" src="images/profile-preview.webp" width="1000" height="562" alt=""></span>
+    <span class="printLabel"><span data-en="Profile">侧面轮廓</span><svg><use href="#expand"/></svg></span>
+   </button>
+   <button data-photo="condyles" aria-haspopup="dialog">
+    <span class="print"><img loading="lazy" decoding="async" src="images/condyles-preview.webp" width="1000" height="562" alt=""></span>
+    <span class="printLabel"><span data-en="Femoral condyles">股骨双髁</span><svg><use href="#expand"/></svg></span>
+   </button>
+   <button data-photo="base" aria-haspopup="dialog">
+    <span class="print"><img loading="lazy" decoding="async" src="images/base-preview.webp" width="1000" height="562" alt=""></span>
+    <span class="printLabel"><span data-en="Tibial tray">胫骨平台托</span><svg><use href="#expand"/></svg></span>
+   </button>
+   <button data-photo="locking" aria-haspopup="dialog">
+    <span class="print"><img loading="lazy" decoding="async" src="images/locking-preview.webp" width="1000" height="562" alt=""></span>
+    <span class="printLabel"><span data-en="Locking screws">锁定螺钉</span><svg><use href="#expand"/></svg></span>
+   </button>
+   <button data-photo="collar" aria-haspopup="dialog">
+    <span class="print"><img loading="lazy" decoding="async" src="images/collar-preview.webp" width="1000" height="562" alt=""></span>
+    <span class="printLabel"><span data-en="Adjustment collar">滚花调整垫</span><svg><use href="#expand"/></svg></span>
+   </button>
+   <button data-photo="tip" aria-haspopup="dialog">
+    <span class="print"><img loading="lazy" decoding="async" src="images/tip-preview.webp" width="1000" height="562" alt=""></span>
+    <span class="printLabel"><span data-en="Femoral stem">股骨髓针</span><svg><use href="#expand"/></svg></span>
+   </button>
+  </div>
+ </div>
+ <section class="dark macro" id="joint">
+  <div class="jointImage"><img loading="lazy" id="jointImg" alt="股骨双髁" src="images/joint.webp"></div>
+  <div class="wrap"><div class="jointText">
+   <h2 data-en="Inside the joint">精密关节</h2>
+   <div class="detailList" id="details">
+    <div class="chosen"><button data-detail="joint" aria-expanded="true"><span data-en="Femoral condyles">股骨双髁</span><i></i></button><p data-en="Reflections trace the curves of the polished cobalt-chromium-molybdenum alloy.">两侧髁面由钴铬钼合金制成。镜面上的光带勾勒出曲率变化。</p></div>
+    <div><button data-detail="insert" aria-expanded="false"><span data-en="Tibial insert">聚乙烯衬垫</span><i></i></button><p data-en="The insert between the condyles and tray is made of ultra-high molecular weight polyethylene.">平台垫位于股骨髁与胫骨平台托之间，材质为超高分子量聚乙烯。</p></div>
+    <div><button data-detail="tray" aria-expanded="false"><span data-en="Tibial tray">胫骨平台托</span><i></i></button><p data-en="Two anti-rotation pins flank the stem beneath the titanium alloy tray. The matte underside meets a satin finish on the stem.">两枚防旋钉分列杆身两侧。从下方可以看清钛合金平台托的哑光底面与缎面杆身。</p></div>
+   </div>
+  </div></div>
+  <button class="circle zoom" data-full="joint" aria-label="放大"><svg><use href="#expand"/></svg></button>
+ </section>
+ <section id="assembly" class="assembly">
+  <div class="wrap intro"><h2 data-en="Locking assembly">锁定结构</h2><p data-en="Select a marker to see how the five screws fit together.">点选标记，查看五枚螺钉与套筒和调整垫的装配关系。</p></div>
+  <div class="diagram">
+   <img loading="lazy" src="images/exploded.webp" width="2400" height="1350" alt="紧固件局部分解" data-alt="Exploded view of the locking components">
+   <svg class="leaders" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M244 419L212 470H162"/><path d="M405 365L412 456H482"/><path d="M522 362L614 414H721"/>
+   </svg>
+   <button class="pin p1" aria-pressed="true" data-pin="0">1</button><button class="pin p2" aria-pressed="false" data-pin="1">2</button><button class="pin p3" aria-pressed="false" data-pin="2">3</button>
+  </div>
+  <div class="caption wrap" aria-live="polite"><strong id="pinName"></strong><p id="pinText"></p></div>
+ </section>
+ <section class="motion" id="extension">
+  <div class="fixedFrame">
+   <div class="wrap motionTitle"><div><h2 data-en="Room to Grow">为成长预留空间</h2><p data-en="The collar turns in place. The stem travels axially without rotating. A transparent view reveals the threads.">调整垫原位旋转，股骨髓针只沿轴向移动。透明视图显示套筒内的螺纹。</p></div>
+   <div class="readout"><output id="mm">0</output><span>mm</span></div></div>
+   <div class="mechanism"><img loading="lazy" id="stepImage" src="images/locked.webp" width="2400" height="1350" alt="初始锁定"><div class="measure" aria-hidden="true"></div></div>
+   <div class="wrap controls">
+    <div class="status"><strong id="stepName"></strong><button id="motionPlay" aria-pressed="false"><svg><use href="#play"/></svg><span data-en="Play sequence">播放演示</span></button></div>
+    <input aria-label="延长演示步骤" type="range" id="slider" min="0" max="7" step="1" value="0">
+    <div id="ticks"></div>
+    <div class="explain"><p class="note" data-en="In this animation, each turn advances the stem by 2.5 mm. The 10 mm shown over four turns does not specify maximum travel.">本段动画中，每圈对应 2.5 mm 轴向位移。四圈共 10 mm，仅为本次演示位移，不代表最大行程。</p><button class="excerpt" data-film="motion"><svg><use href="#play"/></svg><span data-en="See motion in the film">观看连续动作</span></button></div>
+   </div>
+  </div>
+ </section>
+ <section class="film" id="film">
+  <div class="wrap"><div class="intro"><h2 data-en="The full film">完整产品影片</h2><p>01:11 &nbsp; / &nbsp; 1080p · 60 fps<small data-en="Silent edition">无声版</small></p></div>
+   <button data-film="feature" class="cinema"><img loading="lazy" src="images/sequence.jpg" alt="为成长预留空间" data-alt="Room to Grow"><span class="playRound"><svg><use href="#play"/></svg></span><span class="filmTitle" data-en="Watch the film">播放完整影片</span></button>
+  </div>
+ </section>
+ <section class="credits">
+  <div class="wrap">
+   <h2 data-en="From CAD to screen">从工程模型到影像</h2>
+   <div class="process">
+    <div><h3 data-en="Geometry and materials">几何与材质</h3><p data-en="The NX assembly supplies the geometry. Studio light separates the mirror finish of the condyles from satin titanium and milky polyethylene.">从 NX 装配模型提取几何细节，以摄影棚布光区分镜面髁、缎面钛合金和乳白聚乙烯。</p></div>
+    <div><h3 data-en="Photography and motion">摄影与机械动画</h3><p data-en="Cycles renders the 4K stills. The mechanical sequence reveals the stem through a transparent sleeve.">用 Cycles 渲染原生 4K 静帧。机械动画通过局部透明的套筒，展示髓针与调整垫的相对运动。</p></div>
+    <div><h3 data-en="Interactive production">交互制作</h3><p data-en="Mac and Windows shared the rendering work. AI-assisted production brings the photography, brand and films into one interactive page.">Mac 与 Windows 分担渲染。借助 AI，将多视角摄影、品牌视觉与两部影片整合进网页。</p></div>
+   </div>
+   <footer><img loading="lazy" src="images/illusion.svg" alt="幻象工业 Illusion Works"><small data-en="Engineering visualization. The displacement shown applies to this animation only.">工程模型与机械动作演示。所示位移仅对应本段动画。</small><a href="#home" class="circle" aria-label="返回顶部"><svg><use href="#arrow"/></svg></a></footer>
+  </div>
+ </section>
+</main>
+<dialog id="viewer" aria-labelledby="modalName">
+ <div class="modalBar">
+  <span id="modalName"></span>
+  <div id="studyControls" hidden>
+   <span id="studyCaption" aria-live="polite"></span>
+   <button id="prevStudy" aria-label="上一张"><svg><use href="#arrow"/></svg></button>
+   <span id="studyCount"></span>
+   <button id="nextStudy" aria-label="下一张"><svg><use href="#arrow"/></svg></button>
+  </div>
+  <button class="circle" id="closeViewer" aria-label="关闭"><svg><use href="#close"/></svg></button>
+ </div>
+ <video id="movie" playsinline controls preload="none" hidden></video>
+ <div id="full" tabindex="0" hidden><img id="large" alt=""></div>
+ <div id="studyTabs" role="group" aria-label="摄影图集" hidden>
+  <button data-study="cobalt" aria-label="冷蓝全貌"><img loading="lazy" src="images/cobalt-thumb.webp" alt=""></button>
+  <button data-study="daylight" aria-label="柔光全貌"><img loading="lazy" src="images/daylight-thumb.webp" alt=""></button>
+  <button data-study="profile" aria-label="侧面轮廓"><img loading="lazy" src="images/profile-thumb.webp" alt=""></button>
+  <button data-study="detail" aria-label="关节特写"><img loading="lazy" src="images/detail-thumb.webp" alt=""></button>
+  <button data-study="condyles" aria-label="股骨双髁"><img loading="lazy" src="images/condyles-thumb.webp" alt=""></button>
+  <button data-study="base" aria-label="胫骨平台托"><img loading="lazy" src="images/base-thumb.webp" alt=""></button>
+  <button data-study="locking" aria-label="锁定螺钉"><img loading="lazy" src="images/locking-thumb.webp" alt=""></button>
+  <button data-study="collar" aria-label="滚花调整垫"><img loading="lazy" src="images/collar-thumb.webp" alt=""></button>
+  <button data-study="tip" aria-label="股骨髓针"><img loading="lazy" src="images/tip-thumb.webp" alt=""></button>
+ </div>
+ <div id="fallback" hidden><a id="videoLink" data-en="Open the video">打开视频</a></div>
+</dialog>
+</body>
+</html>
