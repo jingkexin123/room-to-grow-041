@@ -8,26 +8,18 @@
   const compact = matchMedia('(max-width:720px)');
   const frame = $('.fixedFrame'), track = $('#extension'), slider = $('#slider');
   const playback = $('#motionPlay'), large = $('#large'), full = $('#full');
-  const phases = [
-    ['locked','锁定','Lock','初始锁定','Initial lock',0],
-    ['loose','旋出','Out','五枚螺钉旋出','Five screws withdrawn',0],
-    ['start','透视','Inside','套筒透明显示','Transparent sleeve',0],
-    ['turn1','1 圈','1','调整垫转过一圈','One turn',2.5],
-    ['turn2','2 圈','2','调整垫转过两圈','Two turns',5],
-    ['turn3','3 圈','3','调整垫转过三圈','Three turns',7.5],
-    ['end','4 圈','4','调整垫转过四圈','Four turns',10],
-    ['relock','复锁','Relock','螺钉回装，恢复锁定','Screws reinstalled',10]
-  ];
   const fittings = [
     ['内层螺钉 × 2','Inner screws × 2','两枚内层螺钉分别嵌入 M8 膨胀螺钉，动画中最先旋出。','Each inner screw fits inside an M8 expansion screw. The two inner screws come out first.'],
     ['M8 膨胀螺钉 × 2','M8 expansion screws × 2','两枚膨胀螺钉分别与可延长截骨段上的两个侧孔配合。','The two expansion screws fit into the side holes of the extension sleeve.'],
-    ['骑缝螺丝 × 1','Collar locking screw × 1','骑缝螺丝位于滚花调整垫的侧孔。它最后旋出，随后调整垫开始旋转。','The last screw to come out sits in the side of the knurled adjustment collar. The collar then begins to turn.']
+    ['骑缝螺钉 × 1','Collar locking screw × 1','骑缝螺钉位于滚花调整垫的侧孔。它最后旋出，随后调整垫开始旋转。','The last screw to come out sits in the side of the knurled adjustment collar. The collar then begins to turn.']
   ];
-  const shots = {front:['正视','Front'],side:['侧视','Side'],iso:['等轴测','Isometric'],oblique:['斜向','Oblique'],joint:['股骨双髁','Femoral condyles'],insert:['聚乙烯衬垫','Tibial insert'],tray:['胫骨平台托','Tibial tray']};
-  let en=false, view='iso', detail='joint', pin=0, step=0, timer=null, lastY=-1, manualStep=false;
+  const shots = {front:['正视','Front'],back:['背视','Rear'],side:['侧视','Side'],iso:['等轴测','Isometric'],oblique:['斜向','Oblique'],joint:['股骨双髁','Femoral condyles'],insert:['聚乙烯衬垫','Tibial insert'],tray:['胫骨平台托','Tibial tray']};
+  let en=false, view='iso', detail='joint', pin=0;
   const tr = (zh,english) => en ? english : zh;
   const label = (el,content) => el.setAttribute('aria-label',content);
-  const filename = key => 'images/'+key+((navigator.connection?.saveData || (compact.matches && (devicePixelRatio<2.2 || phases.some(p=>p[0]===key)))) ? '-sm' : '')+'.webp';
+  let theme=document.documentElement.dataset.theme;
+  const photoDir=()=>theme+'/';
+  const filename = key => 'art/'+key+(compact.matches && devicePixelRatio<2.2 ? '-sm' : '-art')+'.webp';
   const preload = new Map();
   function warm(keys) {
     keys.forEach(k => {
@@ -38,7 +30,7 @@
       img.src=path;
     });
   }
-  const groups = new Map([[$('#views'),Object.keys(shots).slice(0,4)],[$('#joint'),Object.keys(shots).slice(4)],[track,phases.map(p=>p[0])]]);
+  const groups = new Map([[$('#views'),Object.keys(shots).slice(0,5)],[$('#joint'),Object.keys(shots).slice(5)]]);
   const near = new IntersectionObserver(entries=>{
     for(const entry of entries) if(entry.isIntersecting) {
       warm(groups.get(entry.target));
@@ -46,7 +38,7 @@
     }
   },{rootMargin:'50% 0px'});
   groups.forEach((_,el)=>near.observe(el));
-  matchMedia('(max-width:920px)').addEventListener('change',()=>menu(false));
+
   function menu(open) {
     bar.classList.toggle('open',open);
     $('#hamburger').setAttribute('aria-expanded',String(open));
@@ -63,12 +55,36 @@
     void el.offsetWidth;
     el.classList.add('swap');
   }
+  // From the projected part centres and the silhouette of each 3840 px original.
+  const contours = {"front": [[0.345629, 0.397685], [0.603995, 0.559259]], "back": [[0.345629, 0.383796], [0.603994, 0.536111]], "side": [[0.345629, 0.401852], [0.603995, 0.576852]], "iso": [[0.359946, 0.35787], [0.603447, 0.604167]], "oblique": [[0.395863, 0.430093], [0.660207, 0.45787]]};
+  const stage=$('.viewstage'), overview=$('#viewImg');
+  function leaders() {
+    const w=stage.clientWidth, h=stage.clientHeight;
+    const mobile=matchMedia('(max-width:720px) and (orientation:portrait)').matches;
+    const matrix=new DOMMatrix(getComputedStyle(overview).transform);
+    contours[view].forEach(([u,v],i)=>{
+      const du=(u-.5)*overview.offsetWidth, dv=(v-.5)*overview.offsetHeight;
+      const point={x:du*matrix.a+dv*matrix.c,y:du*matrix.b+dv*matrix.d};
+      const sign=i?1:-1, x=point.x+w/2, y=point.y+h/2;
+      const link=stage.querySelector(i?'.sleeve':'.condyles');
+      const left=mobile?w*(i ? .82 : .18):x;
+      link.style.left=left+'px';
+      const from=link.offsetTop+(i===Number(mobile)?link.offsetHeight:0);
+      const endX=x+(mobile?sign*6:0), endY=y+(mobile?0:sign*7);
+      const line=stage.querySelectorAll('.view-lines g')[i];
+      line.firstElementChild.setAttribute('d','M'+left+' '+from+'V'+endY+'H'+endX);
+      line.lastElementChild.setAttribute('cx',endX);
+      line.lastElementChild.setAttribute('cy',endY);
+    });
+  }
+  new ResizeObserver(leaders).observe(stage);
   function angle(key,animate=true) {
     view=key;
     $('.viewstage').dataset.angle=key;
     all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===key)));
     all('#views [data-full]').forEach(b=>b.dataset.full=key);
     changePhoto($('#viewImg'),key,animate);
+    leaders();
   }
   function part(key,animate=true) {
     detail=key;
@@ -93,9 +109,9 @@
   all('[data-detail]').forEach(b=>b.onclick=()=>part(b.dataset.detail));
   all('[data-pin]').forEach(b=>b.onclick=()=>fitting(+b.dataset.pin));
   $('#viewsBar').addEventListener('keydown',event=>{
-    const keys=Object.keys(shots).slice(0,4);
+    const keys=Object.keys(shots).slice(0,5);
     const pos=keys.indexOf(view);
-    const target={ArrowLeft:(pos+3)%4,ArrowRight:(pos+1)%4,Home:0,End:3}[event.key];
+    const target={ArrowLeft:(pos+4)%5,ArrowRight:(pos+1)%5,Home:0,End:4}[event.key];
     if(target===undefined)return;
     event.preventDefault();
     angle(keys[target]);
@@ -109,62 +125,305 @@
     if(!start)return;
     const t=e.changedTouches[0], dx=t.clientX-start.clientX;
     if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(t.clientY-start.clientY)*1.4) {
-      const keys=Object.keys(shots).slice(0,4);
-      angle(keys[(keys.indexOf(view)+(dx<0?1:3))%4]);
+      const keys=Object.keys(shots).slice(0,5);
+      if(e.cancelable)e.preventDefault();
+      angle(keys[(keys.indexOf(view)+(dx<0?1:4))%5]);
     }
     start=null;
-  },{passive:true});
-  const ticks=phases.map((p,i)=>{
-    const b=document.createElement('button');
-    b.append(document.createElement('span'));
-    b.onclick=()=>direct(i);
-    $('#ticks').append(b);
-    return b;
+  },{passive:false});
+  // One address for each evaluated source frame. F2513..2993 includes easing.
+  const first=2180, last=3350, fps=60;
+  const displacement=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.00038,0.00143,0.00315,0.00553,0.00856,0.01224,0.01655,0.02148,0.0271,0.03332,0.04014,0.04756,0.05556,0.06413,0.07327,0.08296,0.09326,0.1041,0.11547,0.12737,0.13978,0.15269,0.1661,0.18,0.19443,0.20933,0.22469,0.24051,0.25677,0.27347,0.2906,0.30815,0.32615,0.34455,0.36335,0.38254,0.4021,0.42203,0.44232,0.46296,0.48398,0.50534,0.52701,0.54901,0.57132,0.59392,0.61682,0.64,0.66348,0.68723,0.71123,0.73549,0.75998,0.78471,0.80965,0.83481,0.8602,0.88579,0.91156,0.93752,0.96364,0.98993,1.01637,1.04296,1.0697,1.09657,1.12356,1.15066,1.17786,1.20516,1.23254,1.26,1.28753,1.31513,1.34277,1.37047,1.39819,1.42594,1.45371,1.48148,1.50926,1.53702,1.56477,1.5925,1.62019,1.64783,1.67543,1.70296,1.73042,1.7578,1.7851,1.8123,1.83941,1.86639,1.89326,1.92,1.94659,1.97303,1.99932,2.02545,2.0514,2.07718,2.10276,2.12815,2.15331,2.17826,2.20298,2.22748,2.25173,2.27573,2.29948,2.32296,2.34614,2.36904,2.39164,2.41395,2.43595,2.45763,2.47898,2.5,2.52083,2.54167,2.5625,2.58333,2.60417,2.625,2.64583,2.66667,2.6875,2.70833,2.72916,2.75,2.77084,2.79167,2.8125,2.83333,2.85417,2.875,2.89583,2.91667,2.9375,2.95833,2.97917,3.0,3.02083,3.04167,3.0625,3.08333,3.10417,3.125,3.14583,3.16667,3.1875,3.20833,3.22916,3.25,3.27084,3.29167,3.3125,3.33333,3.35417,3.375,3.39583,3.41667,3.4375,3.45833,3.47917,3.5,3.52083,3.54167,3.5625,3.58333,3.60417,3.625,3.64583,3.66667,3.6875,3.70833,3.72916,3.75,3.77084,3.79167,3.8125,3.83333,3.85417,3.875,3.89583,3.91667,3.9375,3.95833,3.97917,4.0,4.02083,4.04167,4.0625,4.08333,4.10417,4.125,4.14583,4.16667,4.1875,4.20833,4.22916,4.25,4.27084,4.29167,4.3125,4.33333,4.35417,4.375,4.39583,4.41667,4.4375,4.45833,4.47917,4.5,4.52083,4.54167,4.5625,4.58333,4.60417,4.625,4.64583,4.66667,4.6875,4.70833,4.72917,4.75,4.77084,4.79167,4.8125,4.83333,4.85417,4.875,4.89583,4.91667,4.9375,4.95834,4.97917,5.0,5.02083,5.04167,5.0625,5.08333,5.10417,5.125,5.14583,5.16667,5.1875,5.20833,5.22917,5.25,5.27083,5.29167,5.3125,5.33333,5.35417,5.375,5.39583,5.41667,5.4375,5.45833,5.47917,5.5,5.52083,5.54167,5.5625,5.58333,5.60417,5.625,5.64583,5.66667,5.6875,5.70833,5.72916,5.75,5.77083,5.79167,5.8125,5.83333,5.85417,5.875,5.89583,5.91667,5.9375,5.95833,5.97917,6.0,6.02083,6.04167,6.0625,6.08333,6.10417,6.125,6.14583,6.16667,6.1875,6.20833,6.22916,6.25,6.27084,6.29167,6.3125,6.33333,6.35417,6.375,6.39583,6.41667,6.4375,6.45833,6.47917,6.5,6.52083,6.54167,6.5625,6.58333,6.60417,6.625,6.64583,6.66667,6.6875,6.70833,6.72916,6.75,6.77084,6.79167,6.8125,6.83333,6.85417,6.875,6.89583,6.91667,6.9375,6.95833,6.97917,7.0,7.02083,7.04167,7.0625,7.08333,7.10417,7.125,7.14583,7.16667,7.1875,7.20833,7.22917,7.25,7.27083,7.29167,7.3125,7.33333,7.35417,7.375,7.39583,7.41667,7.4375,7.45833,7.47917,7.5,7.52102,7.54237,7.56405,7.58605,7.60836,7.63096,7.65386,7.67704,7.70052,7.72427,7.74827,7.77252,7.79702,7.82174,7.84669,7.87185,7.89724,7.92282,7.9486,7.97455,8.00068,8.02697,8.05341,8.08,8.10674,8.13361,8.16059,8.1877,8.2149,8.2422,8.26958,8.29704,8.32457,8.35217,8.37981,8.4075,8.43523,8.46298,8.49074,8.51852,8.54629,8.57406,8.60181,8.62953,8.65722,8.68487,8.71246,8.74,8.76746,8.79484,8.82214,8.84934,8.87644,8.90343,8.9303,8.95704,8.98363,9.01007,9.03635,9.06248,9.08844,9.11421,9.1398,9.16519,9.19035,9.21529,9.24002,9.26451,9.28877,9.31277,9.33652,9.36,9.38318,9.40608,9.42868,9.45099,9.47298,9.49466,9.51602,9.53704,9.55768,9.57797,9.5979,9.61746,9.63665,9.65545,9.67385,9.69185,9.7094,9.72653,9.74323,9.75949,9.77531,9.79067,9.80557,9.82,9.8339,9.84731,9.86023,9.87263,9.88453,9.8959,9.90674,9.91704,9.92673,9.93587,9.94444,9.95244,9.95986,9.96668,9.9729,9.97852,9.98345,9.98776,9.99144,9.99447,9.99685,9.99857,9.99962,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0];
+  const marks=[
+    [2180,'锁定','Lock'],[2360,'退钉','Out'],[2513,'透视','Inside'],
+    [2753,'两圈','2 turns'],[2993,'四圈','4 turns'],[3350,'复锁','Relock']
+  ];
+  const steps=[
+    [2193,'初始锁定','Initial lock'],
+    [2269,'内层螺钉旋出','Inner screws out'],
+    [2361,'膨胀螺钉旋出','M8 screws out'],
+    [2477,'骑缝螺钉旋出','Locking screw out'],
+    [2513,'套筒透视','Inside the sleeve'],
+    [2992,'调整垫旋转','Collar rotation'],
+    [3017,'四圈延长 10 mm','Four turns · 10 mm'],
+    [3133,'骑缝螺钉回装','Locking screw in'],
+    [3225,'膨胀螺钉回装','M8 screws in'],
+    [3301,'内层螺钉回装','Inner screws in'],
+    [3336,'套筒恢复显示','Sleeve restored'],
+    [3350,'重新锁定','Relocked']
+  ];
+  const screen=$('#stepImage'), space=$('.mechanism'), ctx=screen.getContext('2d');
+  const counter=$('#mm'), phase=$('#stepName'), playIcon=playback.querySelector('use');
+  const playText=playback.querySelector('span');
+  const position=f=>(f-first)/(last-first);
+  const clamp=f=>Math.max(first,Math.min(last,Math.round(f)));
+  const ticks=marks.map(([f])=>{
+    const button=document.createElement('button');
+    button.append(document.createElement('span'));
+    button.style.left=100*position(f)+'%';
+    button.onclick=()=>direct(f);
+    $('#ticks').append(button);
+    return button;
   });
-  function state(i) {
-    step=i;
-    const [key,,,zh,english,mm]=phases[i];
-    const text=tr(zh,english);
-    const photo=$('#stepImage');
-    if(photo.getAttribute('src')!==filename(key)) photo.src=filename(key);
-    photo.alt=text;
-    $('#stepName').textContent=text;
-    $('#mm').textContent=mm;
-    slider.value=i;
+  let shown=first, goal=first, playing=false;
+  let scrollOrigin=null, lastY=scrollY, lastLabel='', active=-1;
+  function playLabel(){
+    playback.setAttribute('aria-pressed',String(playing));
+    playIcon.setAttribute('href',playing?'#pause':'#play');
+    playText.textContent=playing?tr('暂停','Pause'):shown===last?tr('重新播放','Replay'):tr('播放演示','Play');
+  }
+  function showFrameText(f) {
+    const mm=displacement[f-first].toFixed(2);
+    counter.textContent=mm;
+    const text=steps.find(p=>f<=p[0])[1+Number(en)];
+    if(lastLabel!==text){
+      lastLabel=text;
+      phase.textContent=text;
+      label(screen,text);
+    }
     slider.setAttribute('aria-valuetext',text+' · '+mm+' mm');
-    slider.style.setProperty('--played',100*i/7+'%');
-    ticks.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
-    // Orthographic width 152 mm. The stem projects at 8 degrees elevation, 7 degrees roll from horizontal.
-    const marker=$('.measure');
-    marker.style.setProperty('--gap',100*mm/152*Math.cos(8*Math.PI/180)*Math.cos(7*Math.PI/180)+'%');
-    marker.classList.toggle('active',mm>0);
+    const n=f<=2193?0:f<=2477?1:f<=2513?2:f<=2753?3:f<=3017?4:5;
+    if(active!==n){
+      ticks.forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
+      active=n;
+    }
   }
-  function playLabel() {
-    playback.setAttribute('aria-pressed',String(!!timer));
-    playback.querySelector('use').setAttribute('href',timer?'#pause':'#play');
-    playback.querySelector('span').textContent=timer?tr('暂停演示','Pause'):tr('播放演示','Play sequence');
+  function indicator(f){
+    const p=position(f);
+    slider.value=f;
+    slider.style.setProperty('--played','calc('+p*100+'% + '+(1-2*p)*9+'px)');
   }
-  function pause() {
-    clearInterval(timer);timer=null;playLabel();
+  // The two web encodes carry the same 1171 source frames. Load only the
+  // chosen backdrop. A local Blob permits reverse seeks without network waits.
+  let decoder=null, clipURL='', pending=null, abort=null, inView=false;
+  let generation=0, animation=0, timer=0, frameCallback=0, target=null, stepping=false;
+  let prevStamp=0, fallbackStart=0, fallbackFrame=0;
+  const studios = new Map();
+  function renderDecoded(f) {
+    if(!decoder || decoder.readyState<2)return;
+    ctx.drawImage(decoder,0,0,screen.width,screen.height);
+    screen.dataset.frame=String(f);
+    $('#firstFrame').hidden=true;
+    shown=f;
+    if(playing && !stepping)goal=f;
+    showFrameText(f);
+    if(playing || f===goal)indicator(f);
+    if(!playing)playLabel();
   }
-  function direct(index) {
-    pause();
-    manualStep=true;
-    state(index);
+  function stopClock(){
+    cancelAnimationFrame(animation);
+    clearTimeout(timer);
+    if(decoder && frameCallback && decoder.cancelVideoFrameCallback)decoder.cancelVideoFrameCallback(frameCallback);
+    animation=timer=frameCallback=0;
+  }
+  function pause(){
+    if(playing){
+      playing=false;
+      stopClock();
+      decoder?.pause();
+      goal=shown;
+      indicator(shown);
+      if(target!==null)drive();
+    }
+    stepping=false;
+    playLabel();
+  }
+  function cancelClip(){
+    ++generation;
+    abort?.abort();abort=null;pending=null;
+    stopClock();
+    if(decoder){
+      decoder.onloadeddata=decoder.onseeked=decoder.onended=decoder.onerror=null;
+      decoder.pause();decoder.removeAttribute('src');decoder.load();decoder=null;
+    }
+    if(clipURL)URL.revokeObjectURL(clipURL);
+    clipURL='';target=null;stepping=false;
+  }
+  function switchStudio(){
+    if(!decoder && !pending)return;
+    cancelClip();
+    screen.removeAttribute('data-frame');ctx.clearRect(0,0,screen.width,screen.height);
+    $('#firstFrame').hidden=goal!==first;
+    if(inView || playing)loadClip();
+  }
+  function clipFailure(id) {
+    if(id!==generation)return;
+    studios.delete(theme);pause();cancelClip();space.removeAttribute('aria-busy');
+    phase.textContent=tr('载入失败，点击播放重试','Tap play to retry');
+    lastLabel='';
+  }
+  function loadClip(){
+    if(decoder || pending)return;
+    const id=++generation;
+    abort=new AbortController();
+    const ctl=abort;
+    space.setAttribute('aria-busy','true');
+    const studio=theme;
+    const download=studios.has(studio) ? Promise.resolve(studios.get(studio)) :
+      fetch('media/'+studio+'.mp4',{signal:ctl.signal,referrerPolicy:'no-referrer'})
+        .then(r=>{if(!r.ok)throw Error('Unavailable');return r.blob()});
+    pending=download.then(blob=>{
+        if(id!==generation)return;
+        studios.set(studio,blob);
+        pending=null;
+        const video=decoder=document.createElement('video');
+        video.muted=true;video.defaultMuted=true;video.playsInline=true;video.preload='auto';
+        video.onloadeddata=()=>{
+          if(video!==decoder)return;
+          space.removeAttribute('aria-busy');
+          if(goal===first)renderDecoded(first);
+          drive();
+        };
+        video.onerror=()=>clipFailure(id);
+        video.onseeked=()=>{
+          if(video!==decoder || target===null)return;
+          const f=target;target=null;
+          if(f===goal || ((f-shown)*(goal-f)>0 && Math.abs(goal-f)<100))renderDecoded(f);
+          if(f!==goal)drive();
+          else if(playing){
+            if(f===last)endRun();
+            else if(!stepping)startRun();
+          }
+        };
+        video.onended=()=>{if(playing && video===decoder)endRun()};
+        clipURL=URL.createObjectURL(blob);
+        video.src=clipURL;
+        video.load();
+      }).catch(()=>clipFailure(id));
+  }
+  function endRun(){
+    stopClock();playing=false;stepping=false;goal=last;
+    decoder?.pause();
+    renderDecoded(last);
+    indicator(last);playLabel();rememberScroll();
+  }
+  function drive() {
+    if(!decoder){loadClip();return}
+    if(target!==null || decoder.readyState<1)return;
+    const at=clamp(first+Math.floor(decoder.currentTime*fps+.0001));
+    if(at===goal && decoder.readyState>=2 && !decoder.seeking){
+      renderDecoded(goal);
+      if(playing && !stepping)startRun();
+      return;
+    }
+    target=goal;
+    decoder.currentTime=(target-first+.25)/fps;
+  }
+  function seek(f){
+    goal=clamp(f);
+    if(!playing)indicator(goal);
+    drive();
+  }
+  // Sync to decoded media time, including dropped presentation frames.
+  function startRun(){
+    if(!decoder || !playing || target!==null || stepping)return;
+    const v=decoder;
+    if(!v.paused && (frameCallback || animation))return;
+    stopClock();prevStamp=-1;
+    const run=()=>{
+      if(!playing || v!==decoder || stepping)return;
+      const t=v.currentTime;
+      if(t!==prevStamp && v.readyState>=2 && !v.seeking){
+        const f=clamp(first+Math.floor(t*fps+.0001));
+        if(f>=shown && f!==shown)renderDecoded(f);
+        prevStamp=t;
+        if(f===last){endRun();return}
+      }
+      animation=requestAnimationFrame(run);
+    };
+    const present=(now,meta)=>{
+      if(v!==decoder || !playing || stepping)return;
+      const f=clamp(first+Math.round(meta.mediaTime*fps));
+      if(f>shown)renderDecoded(f);
+      if(f===last){endRun();return}
+      frameCallback=v.requestVideoFrameCallback(present);
+    };
+    function stepRun(){
+      if(!playing || v!==decoder || !stepping)return;
+      const f=clamp(fallbackFrame+(performance.now()-fallbackStart)*fps/1000);
+      if(f!==goal && target===null)seek(f);
+      if(playing && shown===last){endRun();return}
+      if(playing)animation=requestAnimationFrame(stepRun);
+    }
+    function manualClock(){
+      if(!playing || v!==decoder || stepping)return;
+      stopClock();v.pause();stepping=true;
+      fallbackStart=performance.now();fallbackFrame=shown;
+      stepRun();
+    }
+    const initial=v.currentTime;
+    v.play().catch(manualClock);
+    if(v.requestVideoFrameCallback)frameCallback=v.requestVideoFrameCallback(present);
+    animation=requestAnimationFrame(run);
+    timer=setTimeout(()=>{if(v===decoder && v.currentTime===initial)manualClock()},450);
+  }
+
+  function rememberScroll(){
+    const r=track.getBoundingClientRect(), length=r.height-frame.offsetHeight;
+    scrollOrigin=length>0 ? {p:Math.min(1,Math.max(0,-r.top/length)),f:goal} : null;
+    lastY=scrollY;
+  }
+  function direct(f){
+    if(playing)pause();
+    seek(f);
+    rememberScroll();
   }
   slider.oninput=()=>direct(+slider.value);
+  slider.addEventListener('pointerdown',()=>{if(playing)pause()});
   playback.onclick=()=>{
-    if(timer){pause();return}
-    if(step===7)state(0);
-    manualStep=true;
-    warm(phases.map(p=>p[0]));
-    timer=setInterval(()=>{
-      state(step+1);
-      if(step===7)pause();
-    },1250);
-    playLabel();
+    if(playing){pause();rememberScroll();return}
+    playing=true;playLabel();seek(goal===last?first:goal);rememberScroll();
   };
-  // Scroll-to-state never takes over the browser's native scroll or trackpad momentum.
+  let drag=null;
+  space.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary || e.button!==0)return;
+    drag={x:e.clientX,y:e.clientY,f:shown,id:e.pointerId,started:false};
+    space.setPointerCapture(e.pointerId);
+  });
+  space.addEventListener('pointermove',e=>{
+    if(!drag || drag.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x;
+    if(!drag.started && (Math.abs(dx)<4 || Math.abs(dx)<Math.abs(e.clientY-drag.y)))return;
+    drag.started=true;
+    direct(drag.f+dx*(last-first)/slider.clientWidth);
+  });
+  space.addEventListener('lostpointercapture',()=>{drag=null});
+  space.addEventListener('wheel',e=>{
+    if(e.ctrlKey || Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+    e.preventDefault();
+    direct(goal+e.deltaX*(e.deltaMode?14:1)*(last-first)/slider.clientWidth);
+  },{passive:false});
+  new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting;
+    if(inView)loadClip();else pause();
+  },{rootMargin:'100% 0px'}).observe(track);
+  // After direct input, continue from that pose to either end of the sticky area.
+  // Nothing changes the page scroll offset or consumes a vertical wheel event.
+  function scrollMotion(y){
+    const diff=y-lastY;
+    if(Math.abs(diff)<1 || dialog.open)return;
+    lastY=y;
+    const r=track.getBoundingClientRect(), length=r.height-frame.offsetHeight;
+    if(r.bottom<=0 || r.top>=innerHeight){
+      if(playing)pause();
+      scrollOrigin=null;
+      return;
+    }
+    if(reduced.matches || length<10)return;
+    const p=Math.min(1,Math.max(0,-r.top/length));
+    if(playing){
+      pause();
+      scrollOrigin={p:Math.min(1,Math.max(0,p-diff/length)),f:shown};
+    }
+    let f=first+p*(last-first);
+    if(scrollOrigin){
+      const a=scrollOrigin;
+      if(p===a.p)return;
+      f=p<a.p?first+(a.f-first)*p/a.p:a.f+(last-a.f)*(p-a.p)/(1-a.p);
+      if(p===0 || p===1)scrollOrigin=null;
+    }
+    if(clamp(f)!==goal)seek(f);
+  }
 
   function sync() {
     const y=scrollY, edge=bar.offsetHeight+Math.min(innerHeight*.16,125);
@@ -175,35 +434,59 @@
       else a.removeAttribute('aria-current');
     });
     $('#progress').style.transform='scaleX('+ Math.max(0,Math.min(1,y/Math.max(1,document.documentElement.scrollHeight-innerHeight))) +')';
-    const rect=track.getBoundingClientRect(), distance=rect.height-frame.offsetHeight;
-    if(Math.abs(y-lastY)>1) {
-      if(timer && lastY>=0)pause();
-      manualStep=false;
-      lastY=y;
-    }
-    if(!manualStep && !reduced.matches && distance>10 && rect.top<=innerHeight && rect.bottom>=0) {
-      const i=Math.round(Math.min(1,Math.max(0,-rect.top/distance))*7);
-      if(step!==i)state(i);
-    }
+    scrollMotion(y);
   }
   function requestSync(){sync()}
   addEventListener('scroll',requestSync,{passive:true});
   addEventListener('resize',requestSync);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
   // Film and full-resolution viewing share a focus-trapped native dialog.
-  const fallback=$('#fallback');
+
   const studyTabs=$('#studyTabs');
+  // The catalogue order is also the keyboard, swipe and thumbnail order.
   const studies={
-    cobalt:['冷蓝台面上的完整可延长假体', 'The full prosthesis on a cobalt blue surface', '冷蓝全貌', 'Cobalt'],
-    daylight:['浅灰柔光下的完整可延长假体', 'The full prosthesis in soft daylight', '柔光全貌', 'Daylight'],
-    profile:['侧面观察两端髓针与关节轮廓', 'A low side view of the joint and both stems', '侧面轮廓', 'Profile'],
-    detail:['股骨双髁、聚乙烯衬垫与平台托特写', 'Close-up of the femoral condyles, insert and tibial tray', '关节特写', 'Joint'],
-    condyles:['双髁镜面曲率与中间的圆柱面', 'Reflections along both femoral condyles and the cylinder between them', '股骨双髁', 'Femoral condyles'],
-    base:['平台托底面的两枚防旋钉', 'Two anti-rotation pins beneath the tibial tray', '胫骨平台托', 'Tibial tray'],
-    locking:['可延长截骨段侧面的两组螺钉', 'Two pairs of screws on the side of the extension sleeve', '锁定螺钉', 'Locking screws'],
-    collar:['调整垫的交叉滚花与侧孔', 'Crosshatched knurling and lateral holes on the adjustment collar', '滚花调整垫', 'Adjustment collar'],
-    tip:['股骨髓针末端与纵向凹槽', 'The tip and longitudinal groove of the femoral stem', '股骨髓针', 'Femoral stem']
+    crystal:['整机局部透视，仅延长机构的套筒透明，可见内部螺纹。','The complete assembly with just the sleeve shown transparent to reveal the threads.','套筒透视','Inside the sleeve'],
+    hero:['从斜向观察完整假体，股骨髓针、关节和胫骨柄均在画面内。','The complete prosthesis from the femoral stem to the tibial stem.','假体全貌','Full assembly'],
+    front:['整机正视图。','Anterior view of the complete prosthesis.','正视图','Front view'],
+    back:['整机背视图。','Posterior view of the complete prosthesis.','背视图','Rear view'],
+    side:['整机侧视图。','Side view of the complete prosthesis.','侧视图','Side view'],
+    iso:['整机等轴测视图。','Isometric view of the complete prosthesis.','等轴测视图','Isometric view'],
+    oblique:['整机斜向视图。','Oblique view of the complete prosthesis.','斜向视图','Oblique view'],
+    joint:['镜面股骨双髁的曲面。','Curved surfaces of the polished femoral condyles.','股骨双髁','Femoral condyles'],
+    insert:['股骨髁与胫骨平台托之间的聚乙烯衬垫。','Polyethylene insert between the femoral condyles and the tibial tray.','聚乙烯衬垫','Tibial insert'],
+    tray:['胫骨平台托底面及防旋结构。','The underside of the tibial tray and its anti-rotation features.','胫骨平台托','Tibial tray'],
+    collar:['调整垫外缘的滚花。','Knurling on the outer surface of the adjustment collar.','滚花调整垫','Knurled collar'],
+    root:['股骨髓针根部的环形表面。','Annular surface at the base of the femoral stem.','股骨髓针根部','Stem base'],
+    exploded:['锁定螺钉、套筒与调整垫的局部分解视图。','Exploded view of the locking screws, sleeve and adjustment collar.','锁定结构分解','Exploded view'],
+    inside:['透过套筒观察延长机构的内部螺纹。','Close-up of the threads inside the extension sleeve.','内部螺纹','Thread close-up'],
+    locked:['延长演示开始时的锁定位置。','The locked position at the beginning of the demonstration.','初始锁定','Initial lock'],
+    relock:['本段演示中，股骨髓针轴向移动 10 mm 后重新锁定。','The stem locked again after 10 mm of axial travel in this demonstration.','延长后复锁','Relocked']
   };
+  const vertical=matchMedia('(max-aspect-ratio:4/5) and (orientation:portrait)');
+  const complete=new Set(['front','back','side','iso','oblique','crystal']);
+  const fullSource=key=>photoDir()+(vertical.matches && complete.has(key)?'portrait/':'')+key+'.webp';
+  vertical.addEventListener('change',()=>{
+    if(!dialog.open || full.hidden || !complete.has(full.dataset.angle))return;
+    full.classList.remove('big');
+    large.src=fullSource(full.dataset.angle);
+    full.scrollTo(0,0);
+  });
+  const studyKeys=Object.keys(studies);
+  const studyButtons=studyKeys.map(key=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.study=key;
+    button.tabIndex=-1;
+    const thumbnail=new Image();
+    thumbnail.loading='lazy';
+    thumbnail.decoding='async';
+    thumbnail.alt='';
+    thumbnail.src=photoDir()+key+'-thumb.webp';
+    button.append(thumbnail);
+    button.onclick=()=>showStudy(key);
+    return button;
+  });
+  studyTabs.replaceChildren(...studyButtons);
   function openViewer(title,film,study=false) {
     pause();menu(false);
     studyTabs.hidden=!study;
@@ -211,42 +494,49 @@
     dialog.classList.toggle('studies',study);
     $('#modalName').textContent=title;
     movie.hidden=!film;full.hidden=film;
-    fallback.hidden=true;full.classList.remove('big');
+    full.classList.remove('big');
     dialog.showModal();
     $('#closeViewer').focus({preventScroll:true});
   }
-  function showStudy(key) {
-    full.classList.remove('big','portrait');
+  function centerStudy() {
+    if(!dialog.open || studyTabs.hidden) return;
+    const current=studyButtons[studyKeys.indexOf(full.dataset.angle)];
+    if(!current) return;
+    const r=current.getBoundingClientRect(), rail=studyTabs.getBoundingClientRect();
+    studyTabs.scrollLeft+=r.left-rail.left+(r.width-rail.width)/2;
+  }
+  new ResizeObserver(centerStudy).observe(studyTabs);
+  function showStudy(key,focus=false) {
+    const index=studyKeys.indexOf(key);
+    if(index<0) return;
+    full.classList.remove('big');
     full.dataset.angle=key;
     large.alt=studies[key][Number(en)];
-    large.src='images/'+key+'.webp';
+    large.src=fullSource(key);
     full.scrollTo(0,0);
-    const buttons=all('[data-study]');
-    const index=Object.keys(studies).indexOf(key);
     $('#studyCaption').textContent=studies[key][2+Number(en)];
-    $('#studyCount').textContent=String(index+1).padStart(2,'0')+' / '+String(buttons.length).padStart(2,'0');
-    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.study===key)));
-    const current=buttons[index];
-    const r=current.getBoundingClientRect(),rail=studyTabs.getBoundingClientRect();
-    studyTabs.scrollLeft+=r.left-rail.left+(r.width-rail.width)/2;
+    $('#studyCount').textContent=String(index+1).padStart(2,'0')+' / '+studyKeys.length;
+    studyButtons.forEach((button,i)=>{
+      button.setAttribute('aria-pressed',String(i===index));
+      button.tabIndex=i===index ? 0 : -1;
+    });
+    centerStudy();
+    if(focus) studyButtons[index].focus({preventScroll:true});
   }
   function openStudy(key) {
     openViewer(tr('摄影图集','Studio gallery'),false,true);
     showStudy(key);
   }
-  $('#studiesOpen').onclick=$('#allPhotos').onclick=()=>openStudy('cobalt');
-  all('[data-photo]').forEach(b=>b.onclick=()=>openStudy(b.dataset.photo));
-  all('[data-study]').forEach(b=>b.onclick=()=>showStudy(b.dataset.study));
-  $('#prevStudy').onclick=()=>nextStudy(-1,false);
-  $('#nextStudy').onclick=()=>nextStudy(1,false);
-  function nextStudy(dir,focus) {
-    const keys=Object.keys(studies);
-    const index=(keys.indexOf(full.dataset.angle)+dir+keys.length)%keys.length;
-    showStudy(keys[index]);
-    if(focus)all('[data-study]')[index].focus({preventScroll:true});
+  $('#studiesOpen').onclick=$('#allPhotos').onclick=()=>openStudy('crystal');
+  all('#photoEssay [data-photo]').forEach(b=>b.onclick=()=>openStudy(b.dataset.photo));
+  function nextStudy(dir,focus=false) {
+    const index=(studyKeys.indexOf(full.dataset.angle)+dir+studyKeys.length)%studyKeys.length;
+    showStudy(studyKeys[index],focus);
   }
+  $('#prevStudy').onclick=()=>nextStudy(-1);
+  $('#nextStudy').onclick=()=>nextStudy(1);
   dialog.addEventListener('keydown',event=>{
-    if(studyTabs.hidden || full.classList.contains('big') || event.metaKey || event.altKey)return;
+    if(studyTabs.hidden || full.classList.contains('big') || event.metaKey || event.altKey || event.ctrlKey)return;
     const dir={ArrowLeft:-1,ArrowRight:1}[event.key];
     if(!dir)return;
     event.preventDefault();
@@ -254,20 +544,26 @@
   });
   let studyStart=null;
   full.addEventListener('touchstart',e=>{
-    studyStart=!studyTabs.hidden && !full.classList.contains('big') && e.touches.length===1 ? e.touches[0] : null;
+    const t=e.touches[0];
+    studyStart=!studyTabs.hidden && !full.classList.contains('big') && e.touches.length===1
+      ? {id:t.identifier,x:t.clientX,y:t.clientY} : null;
   },{passive:true});
+  full.addEventListener('touchcancel',()=>{studyStart=null},{passive:true});
   full.addEventListener('touchend',e=>{
-    if(!studyStart)return;
-    const dx=e.changedTouches[0].clientX-studyStart.clientX, dy=e.changedTouches[0].clientY-studyStart.clientY;
+    const start=studyStart;
     studyStart=null;
-    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.45)nextStudy(dx<0?1:-1,false);
-  },{passive:true});
+    if(!start || e.touches.length || e.changedTouches[0].identifier!==start.id) return;
+    const dx=e.changedTouches[0].clientX-start.x, dy=e.changedTouches[0].clientY-start.y;
+    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.45) {
+      if(e.cancelable) e.preventDefault();
+      nextStudy(dx<0?1:-1);
+    }
+  },{passive:false});
   all('[data-full]').forEach(b=>b.onclick=()=>{
     const key=b.dataset.full;
-    large.src='images/'+key+'.webp';
+    large.src=fullSource(key);
     large.alt=shots[key][Number(en)];
     full.dataset.angle=key;
-    full.classList.toggle('portrait',['front','side','iso','oblique'].includes(key));
     openViewer(large.alt,false);
     full.scrollTo(0,0);
   });
@@ -280,48 +576,141 @@
   }
   large.onclick=e=>{
     const rect=large.getBoundingClientRect();
-    if(!studyTabs.hidden && !full.classList.contains('big')) {
+    if(!full.classList.contains('big')) {
+      if(!large.naturalWidth)return;
       const scale=Math.min(rect.width/large.naturalWidth,rect.height/large.naturalHeight);
       const x=.5+(e.clientX-rect.left-rect.width/2)/(scale*large.naturalWidth);
       const y=.5+(e.clientY-rect.top-rect.height/2)/(scale*large.naturalHeight);
       if(x>=0 && x<=1 && y>=0 && y<=1)enlarge(x,y);
     }
-    else if(full.classList.contains('portrait') && compact.matches)enlarge();
     else enlarge((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height);
   };
   full.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();enlarge()}};
+  // The fragment is read in this tab. It is never included in any media URL.
+  const reviewKey = new URLSearchParams(location.hash.slice(1)).get('review');
+  const internal=!!reviewKey;
+  const startMovie=$('#startMovie'), loadingMovie=$('#movieStatus');
+  const streams=new Map();
+  let ticket=0, retryAction=null;
+  function copyForEdition(el,zh,english){
+    el.textContent=zh;el.dataset.en=english;
+  }
+  if(internal){
+    copyForEdition($('.watch small'),'00:16 · 内审','00:16 · Review');
+    copyForEdition($('.film .intro small'),'Teenage Dreams · Lazer Boomerang','Teenage Dreams · Lazer Boomerang');
+    copyForEdition($('footer small'),'仅供内部评审，请勿对外转发有声链接。','Internal review only. Keep this link private.');
+  }
+  function loadReview(title){
+    if(!streams.has(title)){
+      const p=unlockMovie(title,reviewKey).then(blob=>URL.createObjectURL(blob))
+        .catch(error=>{streams.delete(title);throw error});
+      streams.set(title,p);
+    }
+    return streams.get(title);
+  }
+  startMovie.onclick=()=>retryAction?.();
   function watch(key) {
+    const id=++ticket;
     const excerpt=key==='motion', short=key==='short';
-    const path=short?'media/short.mp4':'media/feature.mp4';
+    const name=short?'short':'feature', path='media/'+name+'.mp4';
     const title=short?tr('电影短片','Short film'):excerpt?tr('延长机构 · 影片片段','Extension sequence'):tr('为成长预留空间','Room to Grow');
     openViewer(title,true);
-    $('#videoLink').href=path;
-    movie.poster=short?'images/short.jpg':'images/sequence.jpg';
-    movie.onerror=()=>{if(dialog.open&&!movie.hidden)fallback.hidden=false};
-    movie.ontimeupdate=()=>{
-      if(excerpt && movie.currentTime>=58.84 && !movie.paused) {
-        movie.pause();
-        movie.ontimeupdate=null;
-      }
-    };
-    movie.src=path;
-    if(excerpt) {
-      movie.onloadedmetadata=()=>{movie.currentTime=39.33};
+    const current=()=>id===ticket && dialog.open && !movie.hidden;
+    movie.poster=short?'art/short.jpg':'art/sequence.jpg';
+    function fail(){
+      if(!current())return;
+      loadingMovie.textContent=internal?tr('未能载入配乐，请检查网络和内审链接。','Check the connection and review link.'):tr('影片未能载入','Could not load the film');
+      loadingMovie.hidden=false;
+      startMovie.textContent=tr('重新载入','Retry');
+      startMovie.hidden=false;
+      retryAction=load;
     }
-    movie.play().catch(()=>{if(movie.error)fallback.hidden=false});
+    function resume(){
+      if(!current())return;
+      loadingMovie.hidden=startMovie.hidden=true;
+      movie.play().catch(()=>{
+        if(!current())return;
+        if(movie.error){fail();return}
+        startMovie.textContent=tr('点击播放','Tap to play');
+        startMovie.hidden=false;
+        retryAction=resume;
+      });
+    }
+    async function load(){
+      startMovie.hidden=true;
+      loadingMovie.hidden=false;
+      loadingMovie.textContent=internal?tr('正在载入有声影片…','Loading film with sound…'):tr('正在载入影片…','Loading film…');
+      movie.controls=false;
+      try {
+        const url=internal?await loadReview(name):path;
+        if(!current())return;
+        movie.onerror=fail;
+        movie.onplaying=()=>{startMovie.hidden=loadingMovie.hidden=true};
+        movie.onloadedmetadata=()=>{if(excerpt)movie.currentTime=39.33};
+        movie.ontimeupdate=()=>{
+          if(excerpt && movie.currentTime>=58.84 && !movie.paused) {
+            movie.pause();movie.ontimeupdate=null;
+          }
+        };
+        movie.src=url;movie.controls=true;
+        resume();
+      }catch{fail()}
+    }
+    load();
   }
+
   all('[data-film]').forEach(b=>b.onclick=()=>watch(b.dataset.film));
   $('#closeViewer').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
+    ++ticket; movie.onplaying=null;retryAction=null;startMovie.hidden=loadingMovie.hidden=true;
     movie.onloadedmetadata=movie.ontimeupdate=movie.onerror=null;
     movie.pause();movie.removeAttribute('src');movie.load();
     full.classList.remove('big');
-    fallback.hidden=true;
+
   });
   const localized=all('[data-en]').map(el=>[el,el.textContent]);
   const descriptions=all('[data-alt]').map(el=>[el,el.alt]);
   const labels=Object.entries({'.brand':'Chunli Medical','#menu':'Sections','#hamburger':'Sections','#viewsBar':'Product angles','.artbutton':'Enlarge the prosthesis','.zoom':'Enlarge','#slider':'Extension sequence','footer a':'Back to top','#closeViewer':'Close'}).flatMap(([selector,value])=>all(selector).map(el=>[el,el.getAttribute('aria-label'),value]));
+  const toggle=$('#theme');
+  function applyPalette() {
+    const day=theme==='day';
+    document.documentElement.dataset.theme=theme;
+    $('meta[name="theme-color"]').content=day?'#c7cbcd':'#060c0e';
+    const next=day?tr('切换至夜览','Switch to night mode'):tr('切换至日间','Switch to day mode');
+    toggle.title=next;
+    label(toggle,next);
+    toggle.querySelector('span').textContent=day?tr('夜览','Night'):tr('日间','Day');
+    function match(img,name) {
+      const path=photoDir()+name;
+      if(img.getAttribute('src')!==path)img.src=path;
+    }
+    const cover=$('.cinema img');
+    const src=day?'day/tray.webp':'art/sequence.jpg';
+    if(cover.getAttribute('src')!==src)cover.src=src;
+    all('[data-paper]').forEach(img=>match(img,img.dataset.paper));
+    studyButtons.forEach(b=>match(b.firstElementChild,b.dataset.study+'-thumb.webp'));
+  }
+  toggle.onclick=()=>{
+    menu(false);
+    theme=theme==='day'?'night':'day';
+    applyPalette();
+    switchStudio();
+    const url=new URL(location.href);
+    if(theme==='day')url.searchParams.delete('theme');
+    else url.searchParams.set('theme',theme);
+    history.replaceState(history.state,'',url);
+  };
+  // Keep the private fragment intact through section jumps and refreshes.
+  if(internal)all('a[href^="#"]').forEach(link=>link.addEventListener('click',event=>{
+    if(event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+    const target=document.getElementById(link.hash.slice(1));
+    if(!target)return;
+    event.preventDefault();
+    menu(false);
+    target.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
+  }));
   function refresh() {
+    applyPalette();
     document.documentElement.lang=en?'en':'zh-CN';
     document.title=tr('为成长预留空间 · 可延长假体 | 春立医疗','Room to Grow · Extendable prosthesis | Chunli Medical');
     localized.forEach(([el,zh])=>el.textContent=tr(zh,el.dataset.en));
@@ -335,10 +724,10 @@
     $('#language span').textContent=tr('EN','中文');
     label(full,tr('点击图片切换原始尺寸','Select image to toggle native size'));
     ticks.forEach((b,n)=>{
-      b.firstChild.textContent=phases[n][1+Number(en)];
-      label(b,phases[n][3+Number(en)]);
+      b.firstChild.textContent=marks[n][1+Number(en)];
+      label(b,b.firstChild.textContent);
     });
-    angle(view,false);part(detail,false);fitting(pin);state(step);playLabel();requestSync();
+    angle(view,false);part(detail,false);fitting(pin);showFrameText(shown);playLabel();requestSync();
   }
   $('#language').onclick=()=>{en=!en;menu(false);refresh()};
   compact.addEventListener('change',refresh);
