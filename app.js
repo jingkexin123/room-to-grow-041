@@ -199,9 +199,35 @@
   let generation=0, animation=0, timer=0, frameCallback=0, target=null, stepping=false;
   let prevStamp=0, fallbackStart=0, fallbackFrame=0;
   const studios = new Map();
+  // A background WebKit tab can emit loadeddata before a video surface is
+  // readable. Keep the product visible until a real, opaque frame is painted.
+  let repaint=0, paintTries=0;
+  function restoreSurface(){
+    clearTimeout(repaint);
+    if(!decoder || target!==null || decoder.seeking || !inView || document.hidden)return;
+    if(!playing || !screen.dataset.frame)drive();
+  }
+  document.addEventListener('visibilitychange',restoreSurface);
+  window.addEventListener('pageshow',restoreSurface);
   function renderDecoded(f) {
-    if(!decoder || decoder.readyState<2)return;
+    if(!decoder || decoder.readyState<2 || document.hidden)return;
     ctx.drawImage(decoder,0,0,screen.width,screen.height);
+    if(!screen.dataset.frame && ctx.getImageData(2,2,1,1).data[3]===0){
+      clearTimeout(repaint);
+      if(!document.hidden){
+        if(++paintTries>24){clipFailure(generation);return}
+        repaint=setTimeout(()=>{
+          if(!decoder || document.hidden || target!==null || screen.dataset.frame)return;
+          if(!playing && paintTries%4===0){
+            target=goal;
+            decoder.currentTime=(goal-first+(paintTries%8 ? .4 : .15))/fps;
+          }else restoreSurface();
+        },80);
+      }
+      return;
+    }
+    paintTries=0;clearTimeout(repaint);
+    space.removeAttribute('aria-busy');
     screen.dataset.frame=String(f);
     $('#firstFrame').hidden=true;
     shown=f;
@@ -229,7 +255,7 @@
     playLabel();
   }
   function cancelClip(){
-    ++generation;
+    ++generation;clearTimeout(repaint);paintTries=0;
     abort?.abort();abort=null;pending=null;
     stopClock();
     if(decoder){
@@ -244,7 +270,7 @@
     cancelClip();
     screen.removeAttribute('data-frame');ctx.clearRect(0,0,screen.width,screen.height);
     $('#firstFrame').hidden=goal!==first;
-    if(inView || playing)loadClip();
+    if(inView || playing)loadClip();else space.removeAttribute('aria-busy');
   }
   function clipFailure(id) {
     if(id!==generation)return;
@@ -270,9 +296,7 @@
         video.muted=true;video.defaultMuted=true;video.playsInline=true;video.preload='auto';
         video.onloadeddata=()=>{
           if(video!==decoder)return;
-          space.removeAttribute('aria-busy');
-          if(goal===first)renderDecoded(first);
-          drive();
+          if(!document.hidden)drive();
         };
         video.onerror=()=>clipFailure(id);
         video.onseeked=()=>{
@@ -299,7 +323,7 @@
   }
   function drive() {
     if(!decoder){loadClip();return}
-    if(target!==null || decoder.readyState<1)return;
+    if(target!==null || decoder.readyState<1 || document.hidden)return;
     const at=clamp(first+Math.floor(decoder.currentTime*fps+.0001));
     if(at===goal && decoder.readyState>=2 && !decoder.seeking){
       renderDecoded(goal);
@@ -395,7 +419,7 @@
   },{passive:false});
   new IntersectionObserver(([entry])=>{
     inView=entry.isIntersecting;
-    if(inView)loadClip();else pause();
+    if(inView){loadClip();restoreSurface()}else pause();
   },{rootMargin:'100% 0px'}).observe(track);
   // After direct input, continue from that pose to either end of the sticky area.
   // Nothing changes the page scroll offset or consumes a vertical wheel event.
@@ -481,7 +505,7 @@
     thumbnail.loading='lazy';
     thumbnail.decoding='async';
     thumbnail.alt='';
-    thumbnail.src=photoDir()+key+'-thumb.webp';
+
     button.append(thumbnail);
     button.onclick=()=>showStudy(key);
     return button;
@@ -523,7 +547,44 @@
     centerStudy();
     if(focus) studyButtons[index].focus({preventScroll:true});
   }
+  // Fetch one small contact sheet per studio, without delaying the hero.
+  // Individual thumbnails are kept as the network fallback.
+  const strips=new Map();
+  function fillStrip(){
+    const studio=theme;
+    if(!strips.has(studio)){
+      const request=fetch(studio+'/strip.json',{credentials:'omit',referrerPolicy:'no-referrer'})
+        .then(r=>{if(!r.ok)throw Error('Missing strip');return r.json()})
+        .then(tiles=>{
+          if(!studyKeys.every(key=>typeof tiles[key]==='string' && /^[A-Za-z0-9+/]+=*$/.test(tiles[key])))throw Error('Invalid strip');
+          return tiles;
+        })
+        .catch(()=>{strips.delete(studio);return null});
+      strips.set(studio,request);
+    }
+    strips.get(studio).then(tiles=>{
+      if(theme!==studio)return;
+      for(const b of studyButtons){
+        const img=b.firstElementChild, key=b.dataset.study;
+        const src=tiles?'data:image/webp;base64,'+tiles[key]:studio+'/'+key+'-thumb.webp';
+        if(img.getAttribute('src')!==src)img.src=src;
+        img.dataset.studio=studio;
+      }
+    });
+  }
+  let needStrip=false;
+  const nearStrip=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)){
+      needStrip=true;
+      fillStrip();
+      nearStrip.disconnect();
+    }
+  },{rootMargin:'60% 0px'});
+  nearStrip.observe($('#views'));
+  nearStrip.observe($('#photoEssay'));
+
   function openStudy(key) {
+    needStrip=true;fillStrip();
     openViewer(tr('摄影图集','Studio gallery'),false,true);
     showStudy(key);
   }
@@ -688,7 +749,7 @@
     const src=day?'day/tray.webp':'art/sequence.jpg';
     if(cover.getAttribute('src')!==src)cover.src=src;
     all('[data-paper]').forEach(img=>match(img,img.dataset.paper));
-    studyButtons.forEach(b=>match(b.firstElementChild,b.dataset.study+'-thumb.webp'));
+    if(needStrip)fillStrip();
   }
   toggle.onclick=()=>{
     menu(false);
