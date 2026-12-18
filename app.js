@@ -19,7 +19,21 @@
   const label = (el,content) => el.setAttribute('aria-label',content);
   let theme=document.documentElement.dataset.theme;
   const photoDir=()=>theme+'/';
-  const filename = key => 'art/'+key+(compact.matches && devicePixelRatio<2.2 ? '-sm' : '-art')+'.webp';
+  // Each studio has its own rendered product and its own ground.
+  const assetURL=name=>name+'?v=1a723e75530a';
+  function showAsset(img,name){
+    if(img.dataset.asset===name)return false;
+    img.dataset.asset=name;
+    img.src=assetURL(name);
+    return true;
+  }
+  function showFramed(img) {
+    const key=img.dataset.framed;
+    const stem=photoDir()+key;
+    if(img.sizes)img.srcset=assetURL(stem+'-sm.webp')+' 1200w, '+assetURL(stem+'-art.webp')+' 2560w';
+    showAsset(img,filename(key));
+  }
+  const filename = key => photoDir()+key+(compact.matches && devicePixelRatio<2.2 ? '-sm' : '-art')+'.webp';
   const preload = new Map();
   function warm(keys) {
     keys.forEach(k => {
@@ -27,14 +41,17 @@
       if(preload.has(path)) return;
       const img=new Image();
       preload.set(path,img);
-      img.src=path;
+      img.src=assetURL(path);
     });
   }
   const groups = new Map([[$('#views'),Object.keys(shots).slice(0,5)],[$('#joint'),Object.keys(shots).slice(5)]]);
+  const nearby=new Set();
   const near = new IntersectionObserver(entries=>{
-    for(const entry of entries) if(entry.isIntersecting) {
-      warm(groups.get(entry.target));
-      near.unobserve(entry.target);
+    for(const {target,isIntersecting} of entries){
+      if(isIntersecting){
+        nearby.add(target);
+        warm(groups.get(target));
+      }else nearby.delete(target);
     }
   },{rootMargin:'50% 0px'});
   groups.forEach((_,el)=>near.observe(el));
@@ -48,8 +65,7 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape') menu(false)});
   function changePhoto(el,key,animate) {
     el.alt=shots[key][Number(en)];
-    if(el.getAttribute('src')===filename(key))return;
-    el.src=filename(key);
+    if(!showAsset(el,filename(key)))return;
     if(!animate || reduced.matches || document.hidden)return;
     el.classList.remove('swap');
     void el.offsetWidth;
@@ -286,7 +302,7 @@
     space.setAttribute('aria-busy','true');
     const studio=theme;
     const download=studios.has(studio) ? Promise.resolve(studios.get(studio)) :
-      fetch('media/'+studio+'.mp4',{signal:ctl.signal,referrerPolicy:'no-referrer'})
+      fetch(assetURL('media/'+studio+'.mp4'),{signal:ctl.signal,referrerPolicy:'no-referrer'})
         .then(r=>{if(!r.ok)throw Error('Unavailable');return r.blob()});
     pending=download.then(blob=>{
         if(id!==generation)return;
@@ -492,7 +508,7 @@
   vertical.addEventListener('change',()=>{
     if(!dialog.open || full.hidden || !complete.has(full.dataset.angle))return;
     full.classList.remove('big');
-    large.src=fullSource(full.dataset.angle);
+    showAsset(large,fullSource(full.dataset.angle));
     full.scrollTo(0,0);
   });
   const studyKeys=Object.keys(studies);
@@ -536,7 +552,7 @@
     full.classList.remove('big');
     full.dataset.angle=key;
     large.alt=studies[key][Number(en)];
-    large.src=fullSource(key);
+    showAsset(large,fullSource(key));
     full.scrollTo(0,0);
     $('#studyCaption').textContent=studies[key][2+Number(en)];
     $('#studyCount').textContent=String(index+1).padStart(2,'0')+' / '+studyKeys.length;
@@ -553,7 +569,7 @@
   function fillStrip(){
     const studio=theme;
     if(!strips.has(studio)){
-      const request=fetch(studio+'/strip.json',{credentials:'omit',referrerPolicy:'no-referrer'})
+      const request=fetch(assetURL(studio+'/strip.json'),{credentials:'omit',referrerPolicy:'no-referrer'})
         .then(r=>{if(!r.ok)throw Error('Missing strip');return r.json()})
         .then(tiles=>{
           if(!studyKeys.every(key=>typeof tiles[key]==='string' && /^[A-Za-z0-9+/]+=*$/.test(tiles[key])))throw Error('Invalid strip');
@@ -566,7 +582,7 @@
       if(theme!==studio)return;
       for(const b of studyButtons){
         const img=b.firstElementChild, key=b.dataset.study;
-        const src=tiles?'data:image/webp;base64,'+tiles[key]:studio+'/'+key+'-thumb.webp';
+        const src=tiles?'data:image/webp;base64,'+tiles[key]:assetURL(studio+'/'+key+'-thumb.webp');
         if(img.getAttribute('src')!==src)img.src=src;
         img.dataset.studio=studio;
       }
@@ -622,7 +638,7 @@
   },{passive:false});
   all('[data-full]').forEach(b=>b.onclick=()=>{
     const key=b.dataset.full;
-    large.src=fullSource(key);
+    showAsset(large,fullSource(key));
     large.alt=shots[key][Number(en)];
     full.dataset.angle=key;
     openViewer(large.alt,false);
@@ -677,7 +693,7 @@
     const title=short?tr('电影短片','Short film'):excerpt?tr('延长机构 · 影片片段','Extension sequence'):tr('为成长预留空间','Room to Grow');
     openViewer(title,true);
     const current=()=>id===ticket && dialog.open && !movie.hidden;
-    movie.poster=short?'art/short.jpg':'art/sequence.jpg';
+    movie.poster=assetURL(short?'art/short.jpg':'art/sequence.jpg');
     function fail(){
       if(!current())return;
       loadingMovie.textContent=internal?tr('未能载入配乐，请检查网络和内审链接。','Check the connection and review link.'):tr('影片未能载入','Could not load the film');
@@ -736,25 +752,24 @@
   function applyPalette() {
     const day=theme==='day';
     document.documentElement.dataset.theme=theme;
-    $('meta[name="theme-color"]').content=day?'#c7cbcd':'#060c0e';
+    $('meta[name="theme-color"]').content=day?'#c7cbcd':'#080c10';
     const next=day?tr('切换至夜览','Switch to night mode'):tr('切换至日间','Switch to day mode');
     toggle.title=next;
     label(toggle,next);
     toggle.querySelector('span').textContent=day?tr('夜览','Night'):tr('日间','Day');
-    function match(img,name) {
-      const path=photoDir()+name;
-      if(img.getAttribute('src')!==path)img.src=path;
-    }
-    const cover=$('.cinema img');
-    const src=day?'day/tray.webp':'art/sequence.jpg';
-    if(cover.getAttribute('src')!==src)cover.src=src;
-    all('[data-paper]').forEach(img=>match(img,img.dataset.paper));
+    all('[data-framed]').forEach(showFramed);
+    all('[data-paper]').forEach(img=>showAsset(img,photoDir()+img.dataset.paper));
+    changePhoto(overview,view,false);
+    changePhoto($('#jointImg'),detail,false);
+    showAsset($('.cinema img'),day?'day/tray.webp':'art/sequence.jpg');
     if(needStrip)fillStrip();
   }
   toggle.onclick=()=>{
     menu(false);
     theme=theme==='day'?'night':'day';
+    preload.clear();
     applyPalette();
+    for(const group of nearby)warm(groups.get(group));
     switchStudio();
     const url=new URL(location.href);
     if(theme==='day')url.searchParams.delete('theme');

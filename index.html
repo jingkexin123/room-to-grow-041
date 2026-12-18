@@ -3,16 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060c0e">
+<meta name="theme-color" content="#c7cbcd">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')==='night'?'night':'day'</script>
+<script id="preloadStudio">
+(() => {
+ const root=document.documentElement;
+ const studio=root.dataset.theme+'/hero-';
+ const version='?v=1a723e75530a';
+ const hint=document.createElement('link');
+ hint.rel='preload';hint.as='image';hint.fetchPriority='high';
+ hint.imageSizes='(max-width: 720px) 100vw, 64vw';
+ hint.imageSrcset=studio+'sm.webp'+version+' 1200w, '+studio+'art.webp'+version+' 2560w';
+ if('imageSrcset' in hint)document.head.append(hint);
+})();
+</script>
 <title>为成长预留空间 · 可延长假体 | 春立医疗</title>
 <link rel="icon" href="art/chunli.png">
-<link rel="stylesheet" href="style.css?v=99d9f1a8c7">
+<link rel="stylesheet" href="style.css?v=438c15bd0d">
 <script defer src="unlock.js?v=7e3c09312e"></script>
-<script defer src="app.js?v=e1d189f964"></script>
+<script defer src="app.js?v=91fc897bef"></script>
 </head>
 <body>
 <svg class="icons" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -45,7 +57,7 @@
 </header>
 <main>
  <section id="home" class="hero">
-  <div class="heroArt"><img fetchpriority="high" decoding="sync" src="art/hero-art.webp" srcset="art/hero-sm.webp 1200w, art/hero-art.webp 2560w" sizes="(max-width: 720px) 100vw, 64vw" alt="可延长假体整机斜向视图" data-alt="Oblique view of the complete extendable prosthesis"></div>
+  <div class="heroArt"><img fetchpriority="high" decoding="sync" data-framed="hero" sizes="(max-width: 720px) 100vw, 64vw" alt="可延长假体整机斜向视图" data-alt="Oblique view of the complete extendable prosthesis"></div>
   <div class="heroText">
    <p class="descriptor" data-en="Extendable prosthesis">可延长假体</p>
    <h1 data-en="Room to Grow">为成长预留空间</h1>
@@ -63,7 +75,7 @@
    </div>
   </div>
   <div class="viewstage" data-angle="iso">
-   <button class="artbutton" data-full="iso" aria-label="放大整机"><img id="viewImg" loading="lazy" src="art/iso-art.webp" width="2560" height="1440" alt="等轴测视图" draggable="false"></button>
+   <button class="artbutton" data-full="iso" aria-label="放大整机"><img id="viewImg" loading="lazy" width="2560" height="1440" alt="等轴测视图" draggable="false"></button>
    <svg class="view-lines" aria-hidden="true"><g><path/><circle r="2.6"/></g><g><path/><circle r="2.6"/></g></svg>
    <a class="locator condyles" href="#joint"><span data-en="Knee joint">关节组件</span><svg><use href="#arrow"/></svg></a>
    <a class="locator sleeve" href="#extension"><span data-en="Extension">延长机构</span><svg><use href="#arrow"/></svg></a>
@@ -122,7 +134,7 @@
   </div>
  </div>
  <section class="dark macro" id="joint">
-  <div class="jointImage"><img loading="lazy" id="jointImg" alt="股骨双髁" src="art/joint-art.webp" width="2560" height="1707"></div>
+  <div class="jointImage"><img loading="lazy" id="jointImg" alt="股骨双髁" width="2560" height="1707"></div>
   <div class="wrap"><div class="jointText">
    <h2 data-en="Inside the joint">精密关节</h2>
    <div class="detailList" id="details">
@@ -136,7 +148,7 @@
  <section id="assembly" class="assembly">
   <div class="wrap intro"><h2 data-en="Locking assembly">锁定结构</h2><p data-en="Select a marker to see how the five screws fit together.">点选标记，查看五枚螺钉与套筒和调整垫的装配关系。</p></div>
   <div class="diagram">
-   <img loading="lazy" src="art/exploded-art.webp" srcset="art/exploded-sm.webp 1200w, art/exploded-art.webp 2560w" sizes="(max-width:720px) 130vw, 100vw" width="2560" height="1440" alt="紧固件局部分解" data-alt="Exploded view of the locking components">
+   <img loading="lazy" data-framed="exploded" sizes="(max-width:720px) 130vw, 100vw" width="2560" height="1440" alt="紧固件局部分解" data-alt="Exploded view of the locking components">
    <svg class="leaders" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true">
     <path d="M207 409L170 470H128"/><path d="M414 324L414 447H478"/><path d="M511 351L590 414H721"/>
    </svg>
@@ -149,7 +161,7 @@
    <div class="wrap motionTitle"><div><h2 data-en="Room to Grow">为成长预留空间</h2><p data-en="Drag the slider to see the collar turn in place as the stem advances along its axis.">拖动滑块，观察调整垫原位旋转时，股骨髓针如何沿轴向移动。</p></div>
    <div class="readout"><output id="mm" aria-live="off">0.00</output><span>mm</span></div></div>
    <div class="mechanism">
-    <img id="firstFrame" loading="lazy" src="art/locked-art.webp" width="1920" height="1080" alt="" draggable="false">
+    <img id="firstFrame" loading="lazy" data-framed="locked" width="1920" height="1080" alt="" draggable="false">
     <canvas id="stepImage" width="1920" height="1080" role="img" aria-label="初始锁定"></canvas>
    </div>
    <div class="wrap controls">

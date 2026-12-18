@@ -1,6 +1,6 @@
 :root {
-  --ink:#111a22; --teal:#315661; --pale:#b7d3dc;
-  --mist:#bcccd0; --deep:#060c0e; --white:#f1f5f7; color-scheme:dark;
+  --ink:#111a22; --teal:#31546b; --pale:#b7d3e5;
+  --mist:#bdc8d2; --deep:#080c10; --white:#f2f5f8; color-scheme:dark;
   --bar:calc(74px + var(--top)); --gutter:7.35vw; --rail:min(85.3%,1580px);
   font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
   color:var(--white); background:var(--deep); scroll-behavior:smooth;
@@ -47,9 +47,9 @@ nav a[aria-current]::after{content:"";position:absolute;bottom:0;left:0;width:10
 #hamburger{display:none}
 #progress{height:2px;background:var(--pale);transform-origin:left;transform:scaleX(0);position:absolute;top:0;width:100%}
 /* The stem axis carries the eye from the lower edge to the top right. */
-.hero{height:100vh;height:100svh;min-height:580px;background:radial-gradient(ellipse 54% 60% at 73% 42%,#284651 0,#13252b 43%,transparent 97%),var(--deep);overflow:hidden;isolation:isolate}
+.hero{height:100vh;height:100svh;min-height:580px;background:radial-gradient(ellipse 54% 60% at 73% 42%,#293b49 0,#17232e 43%,transparent 97%),var(--deep);overflow:hidden;isolation:isolate}
 .heroArt{position:absolute;inset:var(--bar) 1.2% 1% auto;width:62%;display:grid;align-items:center;justify-items:center;z-index:-1}
-.heroArt img{width:100%;height:100%;position:absolute;object-fit:contain;filter:drop-shadow(3vmin 6vmin 3vmin #0003)}
+.heroArt img{width:100%;height:100%;position:absolute;object-fit:contain}
 .heroText{position:absolute;left:max(var(--gutter),(100% - 1580px)/2);top:47.7%;transform:translateY(-50%)}
 .descriptor{font-size:clamp(17px,1.46vw,28px);font-weight:500;letter-spacing:.17em;color:var(--pale);margin-bottom:1.15em}
 :lang(en) .descriptor{letter-spacing:.035em}
@@ -69,7 +69,7 @@ h1{font-size:clamp(40px,5.15vw,106px);letter-spacing:.005em;line-height:1.22;whi
   display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;
   min-height:calc(100svh - var(--bar));overflow:clip;
   padding:clamp(30px,4.3svh,104px) 0 clamp(36px,5svh,124px);
-  background:radial-gradient(ellipse 64% 47% at 48% 49%,#203942 0%,#101e23 49%,transparent 100%);
+  background:radial-gradient(ellipse 64% 47% at 48% 49%,#202e39 0%,#131d26 49%,transparent 100%);
 }
 .galleryHead{display:flex;justify-content:space-between;align-items:center;gap:1em}
 .galleryHead h2{font-size:clamp(34px,3.7vw,72px)}
@@ -80,7 +80,7 @@ h1{font-size:clamp(40px,5.15vw,106px);letter-spacing:.005em;line-height:1.22;whi
   position:relative;container-type:size;flex:none;width:min(96%,158svh,2020px);aspect-ratio:960/385;margin:1.5svh auto;
 }
 .artbutton{position:absolute;inset:0;width:100%;height:100%;cursor:zoom-in;display:grid;place-items:center}
-#viewImg{width:100%;height:auto;max-width:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;user-select:none;filter:drop-shadow(0 22px 22px #0005)}
+#viewImg{width:100%;height:auto;max-width:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;user-select:none}
 .view-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke-width:1;stroke:#adcad69e}
 .view-lines circle{fill:#d0e6f1;stroke:none}
 .condyles{top:0}
@@ -102,7 +102,7 @@ h1{font-size:clamp(40px,5.15vw,106px);letter-spacing:.005em;line-height:1.22;whi
 .swap{animation:focus-in .25s ease-out}
 @keyframes focus-in{from{opacity:.8}to{opacity:1}}
 /* Joint close-ups bleed past the top and bottom edges. */
-.macro{display:flex;align-items:center;overflow:hidden;min-height:max(610px,min(95svh,65vw));background:radial-gradient(ellipse 57% 51% at 74% 50%,#284650,#13242a 51%,transparent 100%)}
+.macro{display:flex;align-items:center;overflow:hidden;min-height:max(610px,min(95svh,65vw));background:radial-gradient(ellipse 57% 51% at 74% 50%,#283b4b,#141f29 51%,transparent 100%)}
 .macro .wrap{pointer-events:none;z-index:1}
 .jointImage{mask-image:linear-gradient(transparent,#000 10%,#000 88%,transparent);position:absolute;right:0;top:0;height:100%;width:62%}
 .jointImage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 48%}
@@ -120,7 +120,7 @@ h1{font-size:clamp(40px,5.15vw,106px);letter-spacing:.005em;line-height:1.22;whi
 .macro .zoom{bottom:5%;background:rgb(11 19 25/.7);border:1px solid #fff5;color:white}
 .macro .zoom:hover{background:var(--teal)}
 /* Exploded detail. The leader coordinates use the native 16:9 frame. */
-.assembly{padding-top:clamp(65px,7vw,134px);background:radial-gradient(ellipse 72% 49% at 48% 50%,#203942,transparent 100%);overflow:hidden}
+.assembly{padding-top:clamp(65px,7vw,134px);background:radial-gradient(ellipse 72% 49% at 48% 50%,#202f3b,transparent 100%);overflow:hidden}
 .diagram{width:100%;position:relative;margin-top:2.5vw}
 .diagram img{width:100%;height:auto;mask-image:linear-gradient(transparent,black 12%)}
 .leaders{position:absolute;inset:0;width:100%;height:100%;stroke:#9eb9cd;stroke-width:1.5;opacity:.85}
@@ -134,7 +134,7 @@ h1{font-size:clamp(40px,5.15vw,106px);letter-spacing:.005em;line-height:1.22;whi
 .caption p{color:var(--mist)}
 /* One fixed view for scrolling, playback and scrubbing. */
 .motion{height:360vh;height:360svh;scroll-margin-top:0;background:var(--deep)}
-.fixedFrame{height:100vh;height:100svh;position:sticky;top:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--bar) + 5svh) 0 5svh;background:radial-gradient(ellipse 75% 50% at 60% 50%,#243e47,#101c20 62%,var(--deep))}
+.fixedFrame{height:100vh;height:100svh;position:sticky;top:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--bar) + 5svh) 0 5svh;background:radial-gradient(ellipse 75% 50% at 60% 50%,#243441,#111921 62%,var(--deep))}
 .motionTitle{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1;pointer-events:none}
 .motionTitle h2{font-size:clamp(35px,min(3.75vw,6vh),80px)}
 .motionTitle p{margin-top:1em;max-width:34em;color:var(--mist);font-size:clamp(15px,1.1vw,22px)}
@@ -157,7 +157,7 @@ h1{font-size:clamp(40px,5.15vw,106px);letter-spacing:.005em;line-height:1.22;whi
 .film .intro p{color:var(--mist);text-align:right;font-variant-numeric:tabular-nums}
 .cinema{position:relative;width:100%;overflow:hidden;display:block;aspect-ratio:16/9;isolation:isolate}
 /* Keep the poster in the studio palette. The video plays in its original colors. */
-.cinema img{width:100%;transition:transform .9s;position:absolute;inset:0;z-index:-1;filter:saturate(.78)}
+.cinema img{width:100%;transition:transform .9s;position:absolute;inset:0;z-index:-1;filter:hue-rotate(28deg) saturate(.61)}
 .cinema:hover img{transform:scale(1.025)}
 .playRound{position:absolute;left:8%;top:44%;width:clamp(58px,6.5vw,120px);aspect-ratio:1;border-radius:100%;border:1px solid #fff9;display:grid;place-items:center;background:#ffffff14;transition:background .3s,color .3s}
 .playRound svg{width:38%;height:38%;margin-left:4%}
@@ -175,14 +175,14 @@ dialog::backdrop{background:#020607}
 .modalBar .circle{background:#ffffff24;color:white}
 .modalBar .circle:hover{background:var(--teal)}
 #movie,#full{height:calc(100% - 68px);width:100%;object-fit:contain}
-#full{overflow:auto;display:grid;background:radial-gradient(ellipse at center,#1b3037,var(--deep));align-items:center}
+#full{overflow:auto;display:grid;background:radial-gradient(ellipse at center,#243541,var(--deep));align-items:center}
 #full img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
 #full.big img{width:auto;height:auto;max-width:none;cursor:zoom-out}
 #fallback{position:absolute;inset:45% auto auto 50%;transform:translateX(-50%);text-decoration:underline}
 @media(min-aspect-ratio: 19/10) and (min-width:960px){
  .heroArt{right:4%}
  .motionTitle p{max-width:28em}
- .controls{background:linear-gradient(transparent,#060c0e99 27%);padding:12px 24px}
+ .controls{background:linear-gradient(transparent,#080c1099 27%);padding:12px 24px}
  .fixedFrame{padding-block:calc(var(--bar) + 2vh) 3vh}
 }
 @media(max-width:1100px){
@@ -215,7 +215,7 @@ dialog::backdrop{background:#020607}
  footer{padding-top:32px}
 }
 @media(max-aspect-ratio: 1/1){
- .hero{background:radial-gradient(ellipse 82% 40% at 54% 59%,#24414a,#13252b 46%,transparent 100%),var(--deep)}
+ .hero{background:radial-gradient(ellipse 82% 40% at 54% 59%,#263642,#16222c 46%,transparent 100%),var(--deep)}
  .heroText{left:0;top:calc(var(--bar) + 5svh);width:100%;text-align:center;transform:none}
  .heroArt{inset:37% 0 4%;width:100%}
  h1{font-size:min(8vw,6.5svh)}
@@ -248,7 +248,7 @@ dialog::backdrop{background:#020607}
  .intro p{width:auto;max-width:29em;margin-top:16px}
  .intro p,.detailList p,.motionTitle p,.caption p{font-size:15px;line-height:1.65}
  .circle{width:42px}
- .macro{display:block;min-height:0;background:radial-gradient(ellipse 83% 28% at 60% 27%,#294953,#101e23 56%,transparent 100%)}
+ .macro{display:block;min-height:0;background:radial-gradient(ellipse 83% 28% at 60% 27%,#293c4c,#131d26 56%,transparent 100%)}
  .macro .jointImage{height:76vw;position:relative;width:100%}
  .macro .jointImage img{mask-image:none}
  .macro .jointText{width:100%;padding:39px 0 52px}
@@ -711,12 +711,6 @@ dialog::backdrop{background:#020607}
  .mechanism :is(img,canvas){width:min(100vw,272cqh)}
 }
 
-/* Keep the condyle inside the lit area when changing the insert. */
-@media(min-width:921px){
- .jointImage img{object-position:45% 50%;mask-image:linear-gradient(90deg,transparent,black 11%)}
- .jointImage img[src*="insert"]{object-position:6% 50%}
- .jointImage img[src*="tray"]{object-position:65% 50%}
-}
 @media(min-width:721px) and (max-aspect-ratio:6/5){
  .gallery{min-height:min(91svh,93vw)}
 }
@@ -820,7 +814,7 @@ html[data-theme=night] #theme .moon,html[data-theme=day] #theme .sun{display:non
 
 /* The motion frame includes a baked studio floor. Feather only the empty
    top and bottom margins and the ends of shots narrower than the stage. */
-.fixedFrame{background:#14272e}
+.fixedFrame{background:#17232e}
 .mechanism :is(img,canvas){
   --edge:clamp(0px, calc(100vw - 100%), 7%);
   mask-image:linear-gradient(transparent,#000 10%,#000 95%,transparent),
@@ -833,8 +827,8 @@ html[data-theme=day]{
   --mist:#43575f;--pale:#305f68;--teal:#1f4c54;
   --rule:rgb(25 49 56/.19);
   --surface:#dfe1e2;
-  --contact:drop-shadow(.16vmin .52vmin .55vmin #1e252929)
-            drop-shadow(.74vmin 1.95vmin 1.62vmin #292a302e);
+  --contact:drop-shadow(-.14vmin .42vmin .48vmin #1e252925)
+            drop-shadow(-.65vmin 1.72vmin 1.52vmin #292a3028);
 }
 [data-theme=day] :focus-visible{outline-color:#326371}
 [data-theme=day] ::selection{background:#285761;color:white}
@@ -850,9 +844,14 @@ html[data-theme=day]{
     radial-gradient(ellipse 54% 78% at 17% 65%,#f3e9dc35,transparent 86%),
     linear-gradient(170deg,#c0c5c9 0%,#d9dcdf 37%,#e1e2e3 66%,#dddedf);
 }
-[data-theme=day] .heroArt img{
-  filter:drop-shadow(.08vmin .45vmin .55vmin #28282d2e)
-         drop-shadow(1.25vmin 2.12vmin 1.86vmin #20232840);
+/* Cast in screen space, even when the view itself rotates on phones. */
+[data-theme=night] .heroArt{filter:drop-shadow(-1.1vmin 2.45vmin 2.05vmin #0004)}
+[data-theme=night] .artbutton,[data-theme=night] .diagram img{
+  filter:drop-shadow(-.72vmin 1.85vmin 1.66vmin #0004);
+}
+[data-theme=day] .heroArt{
+  filter:drop-shadow(-.12vmin .44vmin .54vmin #28282d28)
+         drop-shadow(-.87vmin 2.01vmin 1.81vmin #20232832);
 }
 [data-theme=day] .subtitle{color:#2d4148;font-weight:350}
 [data-theme=day] .scroll{color:var(--teal)}
@@ -866,7 +865,7 @@ html[data-theme=day]{
     radial-gradient(ellipse 84% 46% at 52% 42%,#e3e4e5 3%,transparent 94%),
     linear-gradient(#dddedf,#cfd4d7 48%,var(--deep));
 }
-[data-theme=day] #viewImg,[data-theme=day] .diagram img{filter:var(--contact)}
+[data-theme=day] .artbutton,[data-theme=day] .diagram img{filter:var(--contact)}
 [data-theme=day] .view-lines{stroke:#33535d9e}
 [data-theme=day] .view-lines circle{fill:var(--teal)}
 [data-theme=day] .locator,[data-theme=day] #studiesOpen{color:var(--teal)}
@@ -886,7 +885,7 @@ html[data-theme=day]{
     radial-gradient(ellipse 64% 52% at 76% 48%,#c2c9cd 0%,transparent 98%),
     linear-gradient(var(--deep),#dfe0e1 48%,var(--surface));
 }
-[data-theme=day] .jointImage img{filter:drop-shadow(1.1vmin 1.8vmin 1.75vmin #1620282b)}
+[data-theme=day] .jointImage img{filter:drop-shadow(-.83vmin 1.78vmin 1.68vmin #16202828)}
 [data-theme=day] main .circle,
 [data-theme=day] #viewer:has(#full:not([hidden])) .circle{
   color:var(--ink);border-color:var(--rule);background:#f6f8f9db;
@@ -919,7 +918,7 @@ html[data-theme=day]{
 [data-theme=day] #ticks button::before{background:var(--pale)}
 [data-theme=day] .excerpt{border-color:#2c535c60}
 [data-theme=day] .film{background:linear-gradient(var(--surface),var(--deep))}
-[data-theme=day] .cinema{color:white;background:#060c0e}
+[data-theme=day] .cinema{color:white;background:#080c10}
 [data-theme=day] footer img{filter:brightness(0) saturate(100%) invert(15%) sepia(14%) saturate(1030%) hue-rotate(145deg)}
 [data-theme=day] #viewer{color-scheme:dark}
 [data-theme=day] #viewer:has(#full:not([hidden])),
