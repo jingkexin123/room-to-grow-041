@@ -217,7 +217,7 @@
   const studios = new Map();
   // A background WebKit tab can emit loadeddata before a video surface is
   // readable. Keep the product visible until a real, opaque frame is painted.
-  let repaint=0, paintTries=0;
+  let repaint=0, paintTries=0, startup=0, clockID=0;
   function restoreSurface(){
     clearTimeout(repaint);
     if(!decoder || target!==null || decoder.seeking || !inView || document.hidden)return;
@@ -242,7 +242,7 @@
       }
       return;
     }
-    paintTries=0;clearTimeout(repaint);
+    paintTries=0;clearTimeout(repaint);clearTimeout(startup);
     space.removeAttribute('aria-busy');
     screen.dataset.frame=String(f);
     $('#firstFrame').hidden=true;
@@ -253,6 +253,7 @@
     if(!playing)playLabel();
   }
   function stopClock(){
+    ++clockID;
     cancelAnimationFrame(animation);
     clearTimeout(timer);
     if(decoder && frameCallback && decoder.cancelVideoFrameCallback)decoder.cancelVideoFrameCallback(frameCallback);
@@ -271,11 +272,11 @@
     playLabel();
   }
   function cancelClip(){
-    ++generation;clearTimeout(repaint);paintTries=0;
+    ++generation;clearTimeout(repaint);clearTimeout(startup);paintTries=0;
     abort?.abort();abort=null;pending=null;
     stopClock();
     if(decoder){
-      decoder.onloadeddata=decoder.onseeked=decoder.onended=decoder.onerror=null;
+      decoder.oncanplay=decoder.onloadeddata=decoder.onseeked=decoder.onended=decoder.onerror=null;
       decoder.pause();decoder.removeAttribute('src');decoder.load();decoder=null;
     }
     if(clipURL)URL.revokeObjectURL(clipURL);
@@ -294,26 +295,87 @@
     phase.textContent=tr('载入失败，点击播放重试','Tap play to retry');
     lastLabel='';
   }
-  function loadClip(){
+  function loadClip(recovered=false){
     if(decoder || pending)return;
     const id=++generation;
     abort=new AbortController();
     const ctl=abort;
     space.setAttribute('aria-busy','true');
     const studio=theme;
-    const download=studios.has(studio) ? Promise.resolve(studios.get(studio)) :
-      fetch(assetURL('media/'+studio+'.mp4'),{signal:ctl.signal,referrerPolicy:'no-referrer'})
-        .then(r=>{if(!r.ok)throw Error('Unavailable');return r.blob()});
+    const download=studios.has(studio) ? Promise.resolve(studios.get(studio)) : fetchMotion();
+    // Resume only the missing bytes on a stalled connection. The versioned URL
+    // identifies one immutable file. A 200 response restarts from byte zero.
+    async function fetchMotion(){
+      const url=assetURL('media/'+studio+'.mp4');
+      const pieces=[];
+      let size=0,total=0;
+      for(let attempt=0;attempt<3;attempt++){
+        if(ctl.signal.aborted)throw Error('Cancelled');
+        const request=new AbortController();
+        const cancel=()=>request.abort();
+        const timeout=attempt===0?4500:10000;
+        let idle=setTimeout(cancel,timeout);
+        ctl.signal.addEventListener('abort',cancel,{once:true});
+        try{
+          const headers=size?{Range:'bytes='+size+'-'}:{};
+          const r=await fetch(url,{signal:request.signal,headers,referrerPolicy:'no-referrer',
+            cache:attempt?'reload':'default'});
+          if(r.status===206){
+            const range=/^bytes (\d+)-\d+\/(\d+)$/.exec(r.headers.get('Content-Range')||'');
+            if(!range || +range[1]!==size || (total && total!==+range[2]))throw Error('Inconsistent range');
+            total=+range[2];
+          }else if(r.status===200){
+            pieces.length=0;size=0;total=Number(r.headers.get('Content-Length'))||0;
+          }else throw Error('Unavailable');
+          if(!r.body?.getReader)pieces.push(await r.blob());
+          else{
+            const reader=r.body.getReader();
+            while(true){
+              const {done,value}=await reader.read();
+              if(done)break;
+              pieces.push(value);size+=value.byteLength;
+              clearTimeout(idle);idle=setTimeout(cancel,timeout);
+            }
+          }
+          const clip=new Blob(pieces,{type:'video/mp4'});
+          if(clip.size && (!total || clip.size===total))return clip;
+          throw Error('Incomplete video');
+        }catch(error){
+          if(ctl.signal.aborted || attempt===2)throw error;
+        }finally{
+          clearTimeout(idle);ctl.signal.removeEventListener('abort',cancel);
+        }
+      }
+    }
     pending=download.then(blob=>{
         if(id!==generation)return;
         studios.set(studio,blob);
         pending=null;
         const video=decoder=document.createElement('video');
         video.muted=true;video.defaultMuted=true;video.playsInline=true;video.preload='auto';
-        video.onloadeddata=()=>{
-          if(video!==decoder)return;
-          if(!document.hidden)drive();
+        const prime=()=>{
+          if(video===decoder && !document.hidden && !screen.dataset.frame && !video.seeking)drive();
         };
+        video.onloadeddata=video.oncanplay=prime;
+        // A detached WebKit video sometimes misses its first ready event.
+        // Unlock a completed seek, or reopen the cached clip once if needed.
+        let checks=0;
+        function ensureFirstFrame(){
+          if(video!==decoder || screen.dataset.frame)return;
+          if(!document.hidden && inView){
+            if(!video.seeking && video.readyState>=2){
+              target=null;
+              prime();
+              if(video!==decoder || screen.dataset.frame)return;
+            }
+            if(++checks>=6){
+              if(recovered){clipFailure(id);return}
+              cancelClip();loadClip(true);return;
+            }
+          }
+          startup=setTimeout(ensureFirstFrame,500);
+        }
+        startup=setTimeout(ensureFirstFrame,500);
         video.onerror=()=>clipFailure(id);
         video.onseeked=()=>{
           if(video!==decoder || target===null)return;
@@ -325,7 +387,7 @@
             else if(!stepping)startRun();
           }
         };
-        video.onended=()=>{if(playing && video===decoder)endRun()};
+        video.onended=()=>{if(playing && video===decoder && video.ended && target===null)endRun()};
         clipURL=URL.createObjectURL(blob);
         video.src=clipURL;
         video.load();
@@ -360,8 +422,9 @@
     const v=decoder;
     if(!v.paused && (frameCallback || animation))return;
     stopClock();prevStamp=-1;
+    const epoch=clockID;
     const run=()=>{
-      if(!playing || v!==decoder || stepping)return;
+      if(epoch!==clockID || !playing || v!==decoder || stepping)return;
       const t=v.currentTime;
       if(t!==prevStamp && v.readyState>=2 && !v.seeking){
         const f=clamp(first+Math.floor(t*fps+.0001));
@@ -372,21 +435,25 @@
       animation=requestAnimationFrame(run);
     };
     const present=(now,meta)=>{
-      if(v!==decoder || !playing || stepping)return;
+      if(epoch!==clockID || v!==decoder || !playing || stepping)return;
+      // Discard an old presentation that arrives just after a replay seek.
+      if(v.seeking || Math.abs(v.currentTime-meta.mediaTime)>.25){
+        frameCallback=v.requestVideoFrameCallback(present);return;
+      }
       const f=clamp(first+Math.round(meta.mediaTime*fps));
       if(f>shown)renderDecoded(f);
-      if(f===last){endRun();return}
+      if(f===last && v.currentTime*fps>=last-first-.5){endRun();return}
       frameCallback=v.requestVideoFrameCallback(present);
     };
     function stepRun(){
-      if(!playing || v!==decoder || !stepping)return;
+      if(epoch!==clockID || !playing || v!==decoder || !stepping)return;
       const f=clamp(fallbackFrame+(performance.now()-fallbackStart)*fps/1000);
       if(f!==goal && target===null)seek(f);
       if(playing && shown===last){endRun();return}
       if(playing)animation=requestAnimationFrame(stepRun);
     }
     function manualClock(){
-      if(!playing || v!==decoder || stepping)return;
+      if(epoch!==clockID || !playing || v!==decoder || stepping)return;
       stopClock();v.pause();stepping=true;
       fallbackStart=performance.now();fallbackFrame=shown;
       stepRun();
