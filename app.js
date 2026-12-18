@@ -504,6 +504,17 @@
     inView=entry.isIntersecting;
     if(inView){loadClip();restoreSurface()}else pause();
   },{rootMargin:'100% 0px'}).observe(track);
+  // Begin the current clip after the visitor enters the product section.
+  // Avoid using mobile data for an unopened page or a second unused studio.
+  const network=navigator.connection;
+  if(!network?.saveData && !['2g','slow-2g'].includes(network?.effectiveType)){
+    const prepare=new IntersectionObserver(entries=>{
+      if(!entries.some(e=>e.isIntersecting && e.intersectionRatio>=.05))return;
+      prepare.disconnect();
+      if(!document.hidden && !dialog.open)loadClip();
+    },{threshold:.05});
+    prepare.observe($('#views'));
+  }
   // After direct input, continue from that pose to either end of the sticky area.
   // Nothing changes the page scroll offset or consumes a vertical wheel event.
   function scrollMotion(y){
