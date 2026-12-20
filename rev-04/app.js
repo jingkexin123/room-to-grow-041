@@ -504,6 +504,10 @@
         job.waiting=false;
         if(!ok){settle(dest);return}
       }
+      // Fetch the adjacent segment during playback, once this one is in memory.
+      // No additional decoder is started on the landing page or in data saver.
+      if(next===1 && near && !document.hidden && !navigator.connection?.saveData)
+        decoder(clip(1,1+direction));
       const start=stamp(), speed=count===84?[.70,.92,1.10]:[.79,1.01,1.285];
       let painted=-1, recent=start, stalled=start, manual=false;
       function complete(){
@@ -1482,6 +1486,10 @@
     full.dispatchEvent(new Event('photochange'));
   }
   function layoutPhoto(){
+    // While a new gallery file is being fetched, naturalWidth, complete
+    // and src still refer to the last decoded photo. Keep that photo steady
+    // and the loading indication active until the requested bytes arrive.
+    if(chunks.split(large.dataset.asset) && large.dataset.packed!==large.dataset.asset)return;
     if(!dialog.open||full.hidden||!large.naturalWidth||!full.clientWidth||!large.complete)return;
     const w=full.clientWidth,h=full.clientHeight;
     const fit=Math.min(w/large.naturalWidth,h/large.naturalHeight,1);
