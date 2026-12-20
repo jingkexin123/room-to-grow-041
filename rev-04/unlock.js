@@ -15,7 +15,7 @@ async function unlockMovie(title, keyText) {
   }
 
   async function read(extension) {
-    const response = await fetch('media/' + title + extension + '?v=rev04-d3-n1', {
+    const response = await fetch('media/' + title + extension + '?v=r6-31a31e3099', {
       mode: 'same-origin', credentials: 'omit', referrerPolicy: 'no-referrer'
     });
     if (!response.ok) throw failed();

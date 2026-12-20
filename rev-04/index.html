@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-release="rev04-d3-n1">
+<html lang="zh-CN" data-release="rev06">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,23 +8,25 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <script>document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')==='night'?'night':'day'</script>
-<script id="preloadStudio">
+<script>
 (() => {
- const root=document.documentElement;
- const studio=root.dataset.theme+'/hero-';
- const version='?v=rev04-d3-n1';
- const hint=document.createElement('link');
- hint.rel='preload';hint.as='image';hint.fetchPriority='high';
- hint.imageSizes='(max-width: 720px) 100vw, 70vw';
- hint.imageSrcset=studio+'sm.webp'+version+' 1200w, '+studio+'art.webp'+version+' 2560w';
- if('imageSrcset' in hint)document.head.append(hint);
+ const image=document.createElement('link');
+ image.rel='preload';image.as='image';image.fetchPriority='high';
+ const folder=document.documentElement.dataset.theme+'/hero-';
+ image.imageSrcset=folder+'sm.webp?v=r6-31a31e3099 1200w, '+folder+'art.webp?v=r6-31a31e3099 2560w';
+ image.imageSizes='(max-width: 720px) 100vw, 70vw';
+ document.head.append(image);
 })();
 </script>
 <title>为成长预留空间 · 可延长假体 | 春立医疗</title>
-<link rel="icon" href="art/chunli.png">
+<link rel="icon" href="art/chunli.png?v=72faee91289a">
 <link rel="stylesheet" href="style.css?v=d78b78563836">
-<script defer src="unlock.js?v=93dd1ea3afea"></script>
-<script defer src="app.js?v=58e54384b029"></script>
+<link rel="stylesheet" href="joint.css?v=98838994d95f">
+<link rel="stylesheet" href="studio.css?v=6765671642de">
+<link rel="stylesheet" href="edition.css?v=fad4c2944cae">
+<script defer src="unlock.js?v=68425ab8972a"></script>
+<script defer src="app.js?v=aab1071fccdd"></script>
+<script defer src="edges.js?v=44d126024d63"></script>
 </head>
 <body>
 <svg class="icons" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -38,7 +40,7 @@
 </defs></svg>
 <header id="bar">
  <div class="navwrap">
-  <a class="brand" href="#home" aria-label="春立医疗"><img src="art/chunli.png" width="52" height="36" alt=""><strong data-en="Chunli Medical">春立医疗</strong></a>
+  <a class="brand" href="#home" aria-label="春立医疗"><img src="art/chunli.png?v=72faee91289a" width="52" height="36" alt=""><strong data-en="Chunli Medical">春立医疗</strong></a>
   <nav id="menu" aria-label="章节">
    <a href="#views" data-en="Overview">产品全貌</a>
    <a href="#photoEssay" data-en="Gallery">摄影图集</a>
@@ -116,10 +118,14 @@
 
   <div class="essayComparison">
    <div class="essayLegend">
-    <h3 data-en="Before and after extension">延长前后</h3>
+    <h3 id="switchHeading" data-en="Before and after extension">延长前后</h3>
     <p data-en="This sequence shows 10 mm of axial travel.">本次演示的轴向位移为 10 mm。</p>
    </div>
-   <div class="essayPair">
+   <div class="pairSwitch" role="group" aria-labelledby="switchHeading">
+    <button data-state="locked" aria-pressed="true" data-en="Initial lock">初始锁定</button>
+    <button data-state="relock" aria-pressed="false" data-en="Relocked after extension">延长后复锁</button>
+   </div>
+   <div class="essayPair plateCompare" data-show="locked">
     <button data-photo="locked" aria-haspopup="dialog">
      <img loading="lazy" decoding="async" data-paper="locked-preview.webp" width="1440" height="810" alt="">
      <span class="essayLabel"><span data-en="Initial lock">初始锁定</span><svg aria-hidden="true"><use href="#expand"/></svg></span>
@@ -131,10 +137,11 @@
    </div>
   </div>
  </div>
- <section class="dark macro" id="joint">
+ <section id="joint">
+  <div class="dark macro jointSticky">
   <div class="jointImage">
    <img loading="lazy" id="jointImg" alt="股骨双髁" width="2560" height="1707">
-   <canvas id="jointPath" width="1920" height="1280" aria-hidden="true" hidden></canvas>
+   <canvas role="img" id="jointPath" width="1920" height="1280" aria-hidden="true" hidden></canvas>
   </div>
   <div class="wrap"><div class="jointText">
    <h2 data-en="Inside the joint">精密关节</h2>
@@ -145,6 +152,7 @@
    </div>
   </div></div>
   <button class="circle zoom" data-full="joint" aria-label="放大"><svg><use href="#expand"/></svg></button>
+  </div>
  </section>
  <section id="assembly" class="assembly">
   <div class="wrap intro"><h2 data-en="Locking assembly">锁定结构</h2><p data-en="Select a marker to see how the five screws fit together.">点选标记，查看五枚螺钉与套筒和调整垫的装配关系。</p></div>
@@ -162,7 +170,7 @@
    <div class="wrap motionTitle"><div><h2 data-en="Room to Grow">为成长预留空间</h2><p data-en="Scroll or drag to follow the collar as it turns and the stem as it advances.">滚动页面或拖动滑块，观察调整垫旋转与股骨髓针的轴向位移。</p></div>
    <div class="readout"><output id="mm" aria-live="off">0.00</output><span>mm</span></div></div>
    <div class="mechanism">
-    <img id="firstFrame" loading="lazy" data-framed="locked" width="1920" height="1080" alt="" draggable="false">
+    <img id="firstFrame" loading="lazy" data-paper="opening.webp" width="1920" height="1080" alt="" draggable="false">
     <canvas id="stepImage" width="1920" height="1080" role="img" aria-label="初始锁定"></canvas>
    </div>
    <div class="wrap controls">
@@ -178,17 +186,19 @@
    <button data-film="feature" class="cinema"><img loading="lazy" alt="为成长预留空间" data-alt="Room to Grow"><span class="playRound"><svg><use href="#play"/></svg></span><span class="filmTitle" data-en="Watch the film">播放完整影片</span></button>
   </div>
  </section>
- <footer class="wrap"><img loading="lazy" src="art/illusion.svg" alt="幻象工业 Illusion Works"><small data-en="Engineering visualization. Displacement shown applies to this demonstration only.">工程模型与机械动作演示。所示位移仅对应本段动画。</small><a href="#home" class="circle" aria-label="返回顶部"><svg><use href="#arrow"/></svg></a></footer>
+ <footer class="wrap"><img loading="lazy" src="art/illusion.svg?v=d37305e2dcbb" alt="幻象工业 Illusion Works"><small data-en="Engineering visualization. Displacement shown applies to this demonstration only.">工程模型与机械动作演示。所示位移仅对应本段动画。</small><a href="#home" class="circle" aria-label="返回顶部"><svg><use href="#arrow"/></svg></a></footer>
 </main>
 <dialog id="viewer" aria-labelledby="modalName">
  <div class="modalBar">
   <span id="modalName"></span>
   <div id="studyControls" hidden>
    <span id="studyCaption" aria-live="polite"></span>
+   <button id="surfaceDetail" type="button" hidden aria-pressed="false"></button>
    <button id="prevStudy" aria-label="上一张"><svg><use href="#arrow"/></svg></button>
    <span id="studyCount"></span>
    <button id="nextStudy" aria-label="下一张"><svg><use href="#arrow"/></svg></button>
   </div>
+  <button id="fitPhoto" type="button" hidden><svg aria-hidden="true"><use href="#expand"/></svg><span data-en="Fit">全图</span></button>
   <button class="circle" id="closeViewer" aria-label="关闭"><svg><use href="#close"/></svg></button>
  </div>
  <video id="movie" playsinline controls preload="none" hidden></video>

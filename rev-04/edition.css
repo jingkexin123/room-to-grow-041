@@ -1,0 +1,213 @@
+/* The print edge coincides with the viewport, even when the text is on
+   the narrow rail. These are photographs of parts leaving the field. */
+html{scroll-padding-top:0}
+#assembly{scroll-margin-top:var(--bar)}
+#assembly .intro{isolation:isolate}
+#assembly .intro h2{line-height:1.2}
+#photoEssay .finishes,#photoEssay .plateCompare{
+  width:100vw;position:relative;left:50%;margin-left:-50vw;
+  gap:0;align-items:stretch;grid-auto-flow:row;
+}
+#photoEssay .finishes{margin-block:clamp(32px,6vw,94px) 0}
+#photoEssay .finishes button{display:flex;flex-direction:column;justify-content:start}
+#photoEssay .finishes img{
+ aspect-ratio:1.41;object-fit:cover;
+ border-block:1px solid var(--rule,#9fbacc47)
+}
+#photoEssay .finishes button+button img{border-left:1px solid var(--rule,#9fbacc47)}
+#photoEssay .finishes button:first-child img{object-position:33% 50%}
+#photoEssay .finishes button:last-child img{object-position:42% 50%}
+#photoEssay .finishes .essayLabel{width:calc(100% - 2 * var(--gutter));margin-inline:auto;min-height:40px}
+#photoEssay .essayComparison{margin-top:clamp(42px,6vw,92px)}
+.pairSwitch{display:flex;gap:clamp(22px,3vw,60px);align-items:baseline;margin:1.3em 0 .9em}
+#photoEssay .pairSwitch button{
+ min-height:44px;font-size:clamp(15px,1.12vw,22px);
+ border-bottom:2px solid transparent
+}
+#photoEssay .pairSwitch button[aria-pressed=true]{color:var(--white);border-color:currentColor}
+#photoEssay .plateCompare{display:grid;grid-template-columns:1fr;margin-top:1em}
+#photoEssay .plateCompare button{grid-area:1/1;position:relative}
+.plateCompare[data-show=locked] [data-photo=relock],
+.plateCompare[data-show=relock] [data-photo=locked]{visibility:hidden;pointer-events:none}
+#photoEssay .plateCompare img{
+ width:100%;height:clamp(270px,39vw,66svh);object-fit:cover;object-position:52% 41%;
+ border-top:1px solid var(--rule,#9fbacc47)
+}
+#photoEssay .plateCompare .essayLabel{
+ position:absolute;right:var(--gutter);bottom:0;display:flex;
+ min-width:44px;min-height:44px;justify-content:end;font-size:clamp(15px,1.1vw,24px)
+}
+.plateCompare .essayLabel span{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
+#photoEssay .plateCompare svg{width:1.35em;height:1.35em}
+#photoEssay .finishes .essayLabel{font-weight:500}
+#photoEssay .finishes svg{margin-left:.3em}
+@media(max-width:720px){
+ #photoEssay .finishes{grid-template-columns:1fr;row-gap:28px}
+ #photoEssay .finishes img{aspect-ratio:1.25;border-left:0}
+ #photoEssay .finishes button+button img{border-left:0}
+ #photoEssay .finishes .essayLabel{margin-top:5px;width:var(--rail)}
+ #photoEssay .plateCompare img{height:74vw;object-position:58% 45%}
+ #photoEssay{padding-bottom:42px}
+ #assembly .intro{padding-bottom:4px}
+ #views .sleeve,#views .condyles{font-size:clamp(13px,3.3vw,16px)}
+}
+@media(min-width:921px) and (min-aspect-ratio:6/5){
+ #assembly .intro{top:clamp(36px,4.5vw,155px);left:67%;width:30%;margin:0}
+ #assembly .diagram{margin-top:-2vw;margin-bottom:-5.25vw}
+ #assembly .intro p{font-size:clamp(16px,1.12vw,27px)}
+}
+@media(min-width:2200px){
+ #home .heroText{left:9vw}
+ #home .heroArt{right:1%}
+ #home h1{font-size:clamp(90px,4.65vw,180px)}
+ #home .subtitle{font-size:clamp(37px,2.45vw,90px)}
+}
+@media(min-width:3000px){
+ :root{--rail:76%;--bar:104px}
+ #bar nav a,#language,#theme{font-size:23px}
+ #views .viewstage{width:85%}
+ #views .galleryHead h2,h2{font-size:94px}
+ .heroText .descriptor{font-size:38px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #views{height:max(285px,calc(100svh - var(--bar)))}
+ #views .galleryHead h2{font-size:26px}
+ #views #viewsBar button{min-height:36px;height:36px;font-size:14px}
+ #photoEssay .plateCompare img{height:52vw}
+ #photoEssay .finishes img{aspect-ratio:1.45}
+ #assembly .intro{margin-inline:auto}
+}
+#joint .jointImage{isolation:isolate}
+#joint .jointSticky{isolation:isolate}
+#viewer:not(.studies) .modalBar{gap:.6em}
+#modalName{margin-right:auto}
+#fitPhoto{font-size:14px;display:flex;align-items:center;justify-content:center;gap:.45em;min-height:44px;white-space:nowrap}
+#fitPhoto svg{width:18px;height:18px}
+#viewer.studies #modalName{margin-right:0}
+#viewer.studies #studyControls{margin-right:auto}
+#viewer #full,#viewer.studies #full:not(.big){
+ position:relative;display:block;touch-action:none;overscroll-behavior:none;
+ overflow:hidden;-webkit-user-select:none;user-select:none;isolation:isolate
+}
+#viewer #full #large{
+ position:absolute;left:50%;top:50%;margin:0;
+ max-width:none;max-height:none;object-fit:contain;transform-origin:center;
+ -webkit-touch-callout:none;-webkit-user-drag:none;user-select:none
+}
+#viewer #full.big #large{cursor:grab}
+#viewer #full.dragging #large{cursor:grabbing}
+#full:focus-visible{outline-offset:-4px}
+#viewer .modalBar{position:relative;z-index:2}
+#viewer[open]{position:fixed;inset:0}
+#viewer #full[aria-busy=true]::after{
+ content:"";position:absolute;bottom:14px;left:calc(50% - 21px);width:42px;height:2px;
+ background:currentColor;opacity:0;animation:reading .82s ease-in-out .32s infinite alternate;
+}
+@keyframes reading{to{opacity:.75;transform:scaleX(1.75)}}
+@media(max-width:720px){
+ #viewer .modalBar{margin-inline:4%;gap:8px}
+ #viewer.studies .modalBar{gap:4px}
+ #viewer.studies #studyCaption{font-size:13px;line-height:1.26}
+ #viewer #fitPhoto{width:36px;flex:none}
+ #viewer #fitPhoto span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #viewer #prevStudy,#viewer #nextStudy{width:34px}
+ #viewer #surfaceDetail{font-size:12px;margin:0}
+ #viewer #studyCount{font-size:11px;letter-spacing:0}
+ #viewer #studyControls{gap:2px}
+ #viewer .modalBar .circle{width:36px;height:36px}
+ #viewer.studies:has(#surfaceDetail:not([hidden])) #studyCount{display:none}
+}
+@media(max-width:365px){
+ #viewer.studies #studyCount{display:none}
+}
+#photoEssay .finishes,.essayComparison{scroll-margin-top:calc(var(--bar) + 1rem)}
+@media(max-height:540px) and (orientation:landscape){
+  #extension .fixedFrame{grid-template-columns:34% 66%}
+  #extension .mechanism{overflow:clip;border-inline-start:1px solid var(--rule,#8ea0ae44)}
+  #extension .mechanism :is(img,canvas){
+    width:100%;left:50%;transform:translate(-50%,-53%)
+  }
+  #extension .motionTitle{margin-left:4.5vw}
+  #extension .motionTitle h2{font-size:3vw}
+  #extension .motionTitle p{width:94%;max-width:17em}
+  #assembly .intro{top:6vw}
+}
+@media(min-width:2600px){
+ #extension .controls{width:min(72vw,2600px)}
+ #motionPlay,#ticks button,#extension .note,#extension .excerpt{font-size:clamp(18px,.75vw,31px)}
+ #extension .status strong,.motionTitle p,.detailList p{font-size:clamp(24px,.92vw,42px)}
+ #extension .controls .status,#ticks,#ticks button{min-height:54px}
+ #joint .jointText{width:38%}
+ #joint .detailList button{font-size:clamp(29px,1.14vw,48px)}
+ #joint .zoom,#assembly .pin{width:clamp(55px,2vw,84px);font-size:30px}
+ #assembly .caption strong{font-size:1.18vw}
+ #assembly .caption p{font-size:.85vw}
+ #home .scroll,.galleryHead .viewActions button,#allPhotos,.essayLegend button,#photoEssay .essayLabel{font-size:clamp(20px,.86vw,36px)}
+}
+
+/* A single full-bleed still closes the story. The crop lands at the
+   chapter boundaries. Keep the left side clear for playback and credits. */
+#film{position:relative;padding:0;border-block:1px solid var(--rule);scroll-margin-top:var(--bar)}
+#film .wrap{position:relative;width:100%;max-width:none}
+#film .intro{
+  position:absolute;top:26%;left:var(--gutter);width:35vw;z-index:1;
+  pointer-events:none;display:block;margin:0
+}
+#film .intro h2{font-size:clamp(31px,3.45vw,132px);line-height:1.16}
+#film .intro p{font-size:clamp(16px,1.24vw,40px);text-align:left;margin:1.1em 0}
+#film .intro small{font-size:clamp(13px,.98vw,31px)}
+#film .cinema{aspect-ratio:auto;height:clamp(390px,46vw,82svh)}
+#film .cinema img{
+  width:78%;left:29%;height:100%;object-fit:cover;object-position:50% 44%
+}
+#film .playRound,#film .filmTitle{left:var(--gutter);top:61%}
+#film .playRound{width:clamp(48px,4.55vw,160px);border-color:var(--rule)}
+#film .filmTitle{
+  margin-left:calc(clamp(48px,4.55vw,160px) + 1em);height:clamp(48px,4.55vw,160px);
+  display:flex;align-items:center;font-size:clamp(16px,1.22vw,43px);white-space:nowrap
+}
+#film+*{border-top:none}
+@media(max-width:720px) and (orientation:portrait),(max-width:600px){
+ #film .intro{position:relative;left:auto;top:auto;width:var(--rail);margin:0 auto;padding:13vw 0 0}
+ #film .intro h2{font-size:7.6vw}
+ #film .intro p{margin:.75em 0 0}
+ #film .cinema{height:calc(81vw + 93px)}
+ #film .cinema img{height:81vw;top:auto;width:100%;left:0;object-fit:cover;object-position:50% 45%;border-top:1px solid var(--rule)}
+ #film .playRound,#film .filmTitle{top:19px;height:45px}
+ #film .playRound{width:45px}
+ #film .filmTitle{margin-left:60px}
+ #joint .jointImage::after{content:"";position:absolute;inset:0;border-block:1px solid var(--rule);pointer-events:none}
+}
+@media(min-width:601px) and (max-height:530px) and (orientation:landscape){
+ #film .intro{top:16%}
+ #film .cinema{height:max(300px,78svh)}
+ #film .intro h2{font-size:3.5vw}
+ #film .intro p{font-size:14px}
+ #film .playRound,#film .filmTitle{top:63%}
+}
+#film .intro p{width:100%;max-width:none}
+
+/* Let both ends of the assembly and the inspection tools share the viewport. */
+@media(min-width:921px) and (min-aspect-ratio:6/5) and (min-height:600px){
+ #photoEssay .essayLead{margin-top:clamp(22px,2vw,60px)}
+ #photoEssay #assemblyPhoto{margin-inline:auto;width:min(100%,108svh)}
+}
+@media(min-width:721px) and (max-height:560px) and (orientation:landscape){
+ #assembly{padding:0}
+ #assembly .intro{display:block;position:absolute;left:68.5%;top:2.25vw;width:29%;z-index:1}
+ #assembly .intro h2{font-size:3.25vw;white-space:nowrap}
+ :lang(en) #assembly .intro h2{font-size:2.77vw}
+ #assembly .intro p{font-size:clamp(13px,1.5vw,16px);line-height:1.38;width:100%;margin:.55em 0 0}
+ #assembly .diagram{width:100%;margin:-1vw 0 -2vw}
+ #extension .fixedFrame{grid-template-columns:max(34%,calc(100% - 129svh)) 1fr}
+ #extension .mechanism :is(img,canvas){max-width:none;width:100%;left:50%;transform:translate(-50%,-54%)}
+}
+/* Only the outer, unoccupied floor is blended back to the studio.
+   Measured minimum object clearance in the two plates is 4.3% x 6.8%.
+   The nearest contact shadow and every product pixel remain at full alpha. */
+#assemblyPhoto img,#home .heroArt img{
+  -webkit-mask-image:linear-gradient(90deg,transparent,#0003 .88%,#000e 2.62%,#000 3.5% 96.5%,#000e 97.38%,#0003 99.12%,transparent),
+                     linear-gradient(0deg,transparent,#0003 1.48%,#000e 4.42%,#000 5.9% 94.1%,#000e 95.58%,#0003 98.52%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-composite:intersect
+}

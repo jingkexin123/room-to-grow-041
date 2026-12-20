@@ -1,0 +1,89 @@
+/* REV-05 · Both sets use plate 08's approved empty studio. One stationary
+   plane behind the sections keeps the light field continuous while scrolling. */
+html[data-theme=day]{
+  --studio:url(day/studio.webp?v=r6-31a31e3099); --deep:#a2b3c4; --surface:#b3c2d0;
+  --white:#102631; --ink:#102631; --mist:#2a4353; --teal:#174056;
+  --pale:#21465a; --rule:#112e423d; --nav:#a4b5c6
+}
+html[data-theme=night]{
+  --studio:url(night/studio.webp?v=r6-31a31e3099); --deep:#070e15; --surface:#132333;
+  --mist:#bbcbda; --pale:#c4deee; --nav:#070e15
+}
+html{background:var(--deep)}
+body{isolation:isolate}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:var(--deep) var(--studio) center / 100% 100% no-repeat;
+}
+html[data-theme] #bar.solid,html[data-theme] #bar.open{background:var(--nav)}
+html[data-theme] :is(#home,#views,#joint .jointSticky,#assembly,#extension,#extension .fixedFrame,#film,#film .cinema),
+html[data-theme] #photoEssay [data-photo] img{background:transparent}
+html[data-theme] #viewer:has(#full:not([hidden])){
+  background:var(--deep) var(--studio) center/100% 100% no-repeat;
+}
+html[data-theme] #viewer #full{background:transparent}
+html[data-theme] #viewer #studyTabs img{background:transparent}
+#home .heroArt img,#assembly .diagram img,#joint .jointImage,#joint .jointImage :is(img,canvas),
+#extension .mechanism{mask:none}
+#assemblyPhoto svg,#film .cinema img{filter:none}
+#film .cinema img{object-fit:contain;object-position:center}
+#film .cinema:hover img{transform:none}
+#film .wrap{width:100%}
+#film .intro{width:var(--rail);margin-inline:auto}
+#film{padding-bottom:0}
+#film .filmTitle,#film .playRound{left:max(var(--gutter),(100% - 1580px)/2)}
+#film .filmTitle{top:calc(44% + clamp(58px,6.5vw,120px) + .9em)}
+#film .playRound{background:var(--deep);color:var(--white)}
+#film .cinema:hover .playRound{background:var(--white);color:var(--deep)}
+#assemblyPhoto[data-photo=crystal] img:first-child{visibility:hidden}
+#assemblyPhoto img+img{transition:none}
+#surfaceDetail{
+  flex:none;min-height:44px;margin-inline:1em;font-size:clamp(14px,1.1vw,18px);
+  color:var(--white);text-decoration:underline;text-underline-offset:.4em
+}
+@media(max-width:720px){
+ #surfaceDetail{margin-inline:.35em;font-size:12px;max-width:5em}
+ #studyCount{font-size:11px;letter-spacing:0}
+}
+/* The actual image and its hit target stay in the middle row. */
+#views{
+  display:grid;grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);
+  align-items:center;justify-items:center;row-gap:clamp(10px,2.5svh,45px);
+  height:calc(100svh - var(--bar));min-height:360px;
+  padding:clamp(28px,5.45svh,96px) 0 clamp(30px,6.1svh,110px)
+}
+#views .viewstage{
+  width:min(96%,2280px);height:100%;min-height:0;margin:0;
+  aspect-ratio:auto;container-type:size
+}
+#views .artbutton{overflow:hidden;overflow:clip}
+#views #viewImg{object-fit:cover;object-position:center;max-width:none}
+#views .locator{font-weight:500}
+@media(max-aspect-ratio:4/5) and (orientation:portrait){
+  #views{padding:4svh 0 5svh;row-gap:2.4svh}
+  #views .viewstage{width:100%}
+  #views .condyles{top:auto;bottom:10%}
+  #views .sleeve{bottom:auto;top:10%}
+}
+@media(max-height:600px) and (orientation:landscape){
+ #views{padding:6px 0;row-gap:4px;min-height:280px}
+ #views .locator{height:32px}
+}
+@media(min-aspect-ratio:4/5) and (max-width:720px){
+ #views .condyles{top:0;bottom:auto}
+ #views .sleeve{bottom:0;top:auto}
+}
+/* The video already contains the measured studio. Only its unoccupied
+   sky and floor meet the page. Never dissolve a stem at a lateral edge. */
+#extension .mechanism :is(img,canvas){
+  width:100vw;left:50%;height:auto;
+  mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent);
+}
+#extension .motionTitle,#extension .controls{position:relative;z-index:1}
+#extension .controls{background:none}
+/* Empty studio borders extend through the controls. */
+.studioBorder{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#viewer:has(#full.big)>.studioBorder{display:none}
+#extension .mechanism :is(img,canvas){
+ mask-image:linear-gradient(transparent,#000 21%,#000 88%,transparent)
+}

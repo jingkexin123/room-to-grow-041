@@ -1,0 +1,84 @@
+/* One viewport. Adjacent chapters retain native scrolling. */
+#joint{
+  --joint-height:calc(100svh - var(--bar));
+  display:block;
+  height:var(--joint-height);
+  min-height:0;
+  scroll-margin-top:var(--bar);
+  overflow-anchor:none;
+}
+#joint .jointSticky{
+  position:relative;
+  height:100%;
+  min-height:0;
+  isolation:isolate;
+}
+#joint.cameraReady{touch-action:pan-x pinch-zoom}
+#joint .jointDecoder{
+  position:absolute;inset:0;width:100%;height:100%;
+  z-index:-1;opacity:0;pointer-events:none
+}
+#joint .jointImage,
+#joint .jointImage :is(img,canvas){
+  -webkit-mask-image:none;
+  mask-image:none;
+}
+#joint .jointImage :is(img,canvas){
+  object-fit:cover;
+  object-position:12% 50%;
+}
+#joint .jointImage{width:min(63.5%,calc(50% + 252px))}
+#joint .zoom{z-index:2}
+@media(min-width:721px) and (max-width:1100px){
+  #joint .jointImage{width:58%}
+}
+@media(max-width:720px) and (min-height:541px), (max-width:720px) and (orientation:portrait){
+  #joint .jointSticky{
+    --gate:min(76vw,43svh);
+    display:flex;
+    flex-direction:column;
+  }
+  #joint .jointImage{
+    position:relative;
+    width:100%;
+    height:var(--gate);
+    flex:none;
+  }
+  #joint .jointImage :is(img,canvas){object-position:50% 50%}
+  #joint .wrap{margin-block:auto}
+  #joint .jointText{padding:2.8svh 0}
+  #joint .jointText h2{margin-bottom:2.2svh}
+  #joint .detailList button{padding-block:0;min-height:clamp(44px,7.2svh,62px)}
+  #joint .detailList p{margin:1.8svh 0 0;line-height:1.52}
+  #joint .zoom{top:calc(var(--gate) + 1.7svh);bottom:auto}
+}
+@media(max-width:720px) and (max-height:740px) and (orientation:portrait) {
+  #joint .jointSticky{--gate:min(69vw,36svh)}
+  #joint .jointText{padding:0}
+  #joint .jointText h2{font-size:clamp(23px,4svh,30px);margin-bottom:1.5svh}
+  #joint .detailList button{font-size:17px}
+  #joint .detailList p{font-size:14px}
+}
+@media(min-width:721px) and (max-aspect-ratio:6/5){
+  #joint .jointSticky{--gate:min(68vw,53svh);display:flex;flex-direction:column}
+  #joint .jointImage{position:relative;width:100%;height:var(--gate);flex:none}
+  #joint .jointImage :is(img,canvas){object-position:50% 50%}
+  #joint .zoom{top:calc(var(--gate) - 65px);bottom:auto}
+  #joint .wrap{margin-block:auto}
+  #joint .jointText{width:100%;padding:0;display:grid;grid-template-columns:40% 1fr}
+  #joint .jointText h2{margin:0;font-size:clamp(33px,4vw,54px)}
+  #joint .detailList button{padding-block:0;min-height:clamp(44px,6svh,62px)}
+  #joint .detailList p{margin-top:1.5svh}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #joint .jointSticky{display:flex;flex-direction:row}
+  #joint .jointImage{width:56%}
+}
+#bar[aria-busy=true]::after{
+  content:"";position:absolute;bottom:0;left:0;width:100%;height:2px;
+  background:currentColor;opacity:.48;pointer-events:none
+}
+@media(prefers-reduced-motion:no-preference){
+  #bar[aria-busy=true]::after{animation:jointWaiting .9s ease-in-out infinite alternate}
+  @keyframes jointWaiting{from{opacity:.12}to{opacity:.55}}
+}
