@@ -51,7 +51,7 @@
         if(job.signal.aborted)throw aborted();
         const stop=new AbortController(),abort=()=>stop.abort();
         job.signal.addEventListener('abort',abort,{once:true});
-        const timeout=setTimeout(abort,25000);
+        const timeout=setTimeout(abort,65000);
         try{
           const response=await fetch(path,{signal:stop.signal,credentials:'same-origin',cache:i?'reload':'default',referrerPolicy:'no-referrer'});
           if(!response.ok)throw Error('Fragment unavailable');
@@ -1078,7 +1078,11 @@
     const path='media/'+studio+'-stage.mp4';
     const request=stageRequest=new AbortController();
     pending=Promise.resolve().then(async()=>{
-        const blob=standby?.mode!==studio&&chunks.split(path)?await chunks.load(path,request.signal,1):null;
+        delete space.dataset.buffer;
+        const progress=value=>{
+          if(id===generation)space.dataset.buffer=value+'%';
+        };
+        const blob=standby?.mode!==studio&&chunks.split(path)?await chunks.load(path,request.signal,1,progress):null;
         if(id!==generation)return;
         stageRequest=null;
         pending=null;
@@ -1609,6 +1613,25 @@
     copyForEdition($('.film .intro small'),'Teenage Dreams · Lazer Boomerang','Teenage Dreams · Lazer Boomerang');
     copyForEdition($('footer small'),'仅供内部评审，请勿对外转发有声链接。','Internal review only. Keep this link private.');
   }
+  // Some Apple media players stall at metadata after a remote Range
+  // request. Fetch the original silent film intact on first use only.
+  let currentFilmBlob;
+  function publicFilm(path) {
+    if(!('webkitSupportsPresentationMode' in movie))return assetURL(path);
+    if(!streams.has(path)){
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),90000);
+      const task=fetch(assetURL(path),{signal:controller.signal}).then(async response=>{
+        if(response.status!==200)throw Error('Incomplete film');
+        const film=await response.blob();
+        if(film.size!==7752474)throw Error('Truncated film');
+        return film;
+      }).catch(()=>{streams.delete(path);return assetURL(path)})
+        .finally(()=>clearTimeout(timer));
+      streams.set(path,task);
+    }
+    return streams.get(path);
+  }
   function loadReview(title){
     if(!streams.has(title)){
       const p=unlockMovie(title,reviewKey).then(blob=>URL.createObjectURL(blob))
@@ -1651,7 +1674,11 @@
       loadingMovie.textContent=internal?tr('正在载入有声影片…','Loading film with sound…'):tr('正在载入影片…','Loading film…');
       movie.controls=false;
       try {
-        const url=internal?await loadReview(name):assetURL(path);
+        const source=internal?await loadReview(name):await publicFilm(path);
+        if(!current())return;
+        if(currentFilmBlob)URL.revokeObjectURL(currentFilmBlob);
+        currentFilmBlob=source instanceof Blob?URL.createObjectURL(source):null;
+        const url=currentFilmBlob||source;
         if(!current())return;
         movie.onerror=fail;
         movie.onplaying=()=>{startMovie.hidden=loadingMovie.hidden=true};
@@ -1674,6 +1701,8 @@
     ++ticket; movie.onplaying=null;retryAction=null;startMovie.hidden=loadingMovie.hidden=true;
     movie.onloadedmetadata=movie.ontimeupdate=movie.onerror=null;
     movie.pause();movie.removeAttribute('src');movie.load();
+    if(currentFilmBlob)URL.revokeObjectURL(currentFilmBlob);
+    currentFilmBlob=null;
     full.classList.remove('big');
 
   });

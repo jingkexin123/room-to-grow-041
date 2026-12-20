@@ -59,7 +59,12 @@
       update();
     }else{
       subject.addEventListener('load',update);
-      full.addEventListener('photochange',()=>{if(!full.classList.contains('big'))update()});
+      // Align the matching empty plate with the displayed photo, including
+      // the initial portrait crop, pinch gestures and drag-to-pan updates.
+      let repaint=0;
+      full.addEventListener('photochange',()=>{
+        if(!repaint)repaint=requestAnimationFrame(()=>{repaint=0;update()});
+      });
       dialog.addEventListener('close',()=>{url='';canvas.hidden=true});
       new MutationObserver(update).observe(dialog,{attributes:true,attributeFilter:['open']});
     }

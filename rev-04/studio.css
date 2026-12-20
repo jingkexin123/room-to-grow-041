@@ -83,7 +83,9 @@ html[data-theme] #viewer #studyTabs img{background:transparent}
 #extension .controls{background:none}
 /* Empty studio borders extend through the controls. */
 .studioBorder{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-#viewer:has(#full.big)>.studioBorder{display:none}
 #extension .mechanism :is(img,canvas){
  mask-image:linear-gradient(transparent,#000 21%,#000 88%,transparent)
 }
+
+.mechanism[aria-busy=true][data-buffer]::after{content:"正在载入演示  " attr(data-buffer);font-variant-numeric:tabular-nums}
+.mechanism:lang(en)[aria-busy=true][data-buffer]::after{content:"Loading sequence  " attr(data-buffer)}
