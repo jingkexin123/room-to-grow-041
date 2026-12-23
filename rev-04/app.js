@@ -1939,7 +1939,65 @@
   // Some Apple media players stall at metadata after a remote Range
   // request. Fetch the original silent film intact on first use only.
   let currentFilmBlob;
+  // Some networks respond to bounded ranges while the native open-ended
+  // video request waits indefinitely for its first byte. Keep the native
+  // decoder if it wins. Never apply this path to a private soundtrack.
+  let cancelRescue=()=>{},rangeFilm=null;
+  function guardFilm(path,active,replace,fail){
+    cancelRescue();
+    const control=new AbortController(),size=7752474,step=320*1024;
+    const count=Math.ceil(size/step),data=new Array(count);
+    let next=0,done=0;
+    const waiting=()=>!control.signal.aborted&&active()&&movie.readyState===0;
+    const stop=cancelRescue=()=>{
+      clearTimeout(delay);control.abort();
+      movie.removeEventListener('loadedmetadata',stop);
+    };
+    async function read(i){
+      const lo=i*step,hi=Math.min(size,lo+step)-1;
+      const task=new AbortController(),kill=()=>task.abort();
+      control.signal.addEventListener('abort',kill,{once:true});
+      const deadline=setTimeout(kill,30000);
+      try{
+        const url=assetURL(path)+'&part='+i;
+        const r=await fetch(url,{signal:task.signal,cache:'no-store',headers:{Range:'bytes='+lo+'-'+hi}});
+        if(r.status!==206||r.headers.get('Content-Range')!=='bytes '+lo+'-'+hi+'/'+size)
+          throw Error('Range unavailable');
+        const bytes=await r.arrayBuffer();
+        if(bytes.byteLength!==hi-lo+1)throw Error('Truncated response');
+        return bytes;
+      }finally{clearTimeout(deadline);control.signal.removeEventListener('abort',kill)}
+    }
+    async function worker(){
+      while(waiting()&&next<count){
+        const i=next++;
+        try{data[i]=await read(i)}catch(err){
+          if(!waiting())return;
+          data[i]=await read(i);
+        }
+        if(!waiting())return;
+        loadingMovie.textContent=tr('正在载入影片','Loading film')+' '+Math.round(100*++done/count)+'%';
+      }
+    }
+    const delay=setTimeout(async()=>{
+      if(!waiting())return;
+      loadingMovie.hidden=false;
+      loadingMovie.textContent=tr('正在载入影片…','Loading film…');
+      try{
+        await Promise.all([worker(),worker(),worker()]);
+        if(!waiting())return;
+        const file=new Blob(data,{type:'video/mp4'});
+        if(file.size!==size)throw Error('Incomplete film');
+        rangeFilm=file;
+        stop();replace(file);
+      }catch{
+        if(waiting()){stop();fail()}
+      }
+    },7500);
+    movie.addEventListener('loadedmetadata',stop,{once:true});
+  }
   function publicFilm(path) {
+    if(rangeFilm)return rangeFilm;
     if(!('webkitSupportsPresentationMode' in movie))return assetURL(path);
     if(!streams.has(path)){
       const controller=new AbortController();
@@ -1980,24 +2038,27 @@
       startMovie.hidden=false;
       retryAction=load;
     }
+    let attempt=0;
     function resume(){
+      const n=++attempt;
       if(!current())return;
       loadingMovie.hidden=startMovie.hidden=true;
       movie.play().catch(()=>{
-        if(!current())return;
+        if(!current()||n!==attempt)return;
         if(movie.error){fail();return}
         startMovie.textContent=tr('点击播放','Tap to play');
         startMovie.hidden=false;
         retryAction=resume;
       });
     }
-    async function load(){
+    async function load(recovered){
+      cancelRescue();
       startMovie.hidden=true;
       loadingMovie.hidden=false;
       loadingMovie.textContent=internal?tr('正在载入有声影片…','Loading film with sound…'):tr('正在载入影片…','Loading film…');
       movie.controls=false;
       try {
-        const source=internal?await loadReview(name):await publicFilm(path);
+        const source=recovered||(internal?await loadReview(name):await publicFilm(path));
         if(!current())return;
         if(currentFilmBlob)URL.revokeObjectURL(currentFilmBlob);
         currentFilmBlob=source instanceof Blob?URL.createObjectURL(source):null;
@@ -2012,6 +2073,7 @@
           }
         };
         movie.src=url;movie.controls=true;
+        if(!internal&&!currentFilmBlob)guardFilm(path,current,load,fail);
         resume();
       }catch{fail()}
     }
@@ -2021,6 +2083,7 @@
   all('[data-film]').forEach(b=>b.onclick=()=>watch(b.dataset.film));
   $('#closeViewer').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
+    cancelRescue();
     ++ticket; movie.onplaying=null;retryAction=null;startMovie.hidden=loadingMovie.hidden=true;
     movie.onloadedmetadata=movie.ontimeupdate=movie.onerror=null;
     movie.pause();movie.removeAttribute('src');movie.load();
