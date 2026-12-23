@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-release="rev06">
+<html lang="zh-CN" data-release="rev07">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,12 +21,15 @@
 <title>为成长预留空间 · 可延长假体 | 春立医疗</title>
 <link rel="icon" href="art/chunli.png?v=72faee91289a">
 <link rel="stylesheet" href="style.css?v=d78b78563836">
-<link rel="stylesheet" href="joint.css?v=98838994d95f">
+<link rel="stylesheet" href="joint.css?v=8952c0b25bc5">
 <link rel="stylesheet" href="studio.css?v=9676662e9186">
 <link rel="stylesheet" href="edition.css?v=fad4c2944cae">
+<link rel="stylesheet" href="refine.css?v=6415cc09ca48">
+<link rel="stylesheet" href="locking.css?v=426fc0d3f222">
+<link rel="stylesheet" href="extension.css?v=0f7e962b1297">
 <script defer src="unlock.js?v=68425ab8972a"></script>
-<script defer src="app.js?v=ce5a81f89156"></script>
-<script defer src="edges.js?v=56e468f03d99"></script>
+<script defer src="app.js?v=ceb8edf6a42d"></script>
+<script defer src="edges.js?v=d8f624f6bfec"></script>
 </head>
 <body>
 <svg class="icons" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -35,6 +38,7 @@
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
 <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.8"/><ellipse cx="12" cy="12" rx="4.5" ry="9.8"/><path d="M2 12h20"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="fit" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
 <symbol id="prints" viewBox="0 0 24 24"><rect x="5.5" y="3" width="16" height="14" rx="2"/><path d="m6 14 4-4 3.5 3.5 2.5-2.5 5 5M2 7v12a2 2 0 0 0 2 2h14"/><circle cx="16.5" cy="7.3" r="1"/></symbol>
 </defs></svg>
@@ -155,29 +159,39 @@
   </div>
  </section>
  <section id="assembly" class="assembly">
-  <div class="wrap intro"><h2 data-en="Locking assembly">锁定结构</h2><p data-en="Select a marker to see how the five screws fit together.">点选标记，查看五枚螺钉与套筒和调整垫的装配关系。</p></div>
-  <div class="diagram">
+  <div class="wrap intro"><h2 id="lockingTitle" data-en="Locking assembly">锁定结构</h2><p data-en="Select a marker to see how the five screws fit together.">点选标记，查看五枚螺钉与套筒和调整垫的装配关系。</p></div>
+  <div class="diagram" role="group" aria-labelledby="lockingTitle">
    <img loading="lazy" data-framed="exploded" sizes="(max-width:720px) 130vw, 100vw" width="2560" height="1440" alt="紧固件局部分解" data-alt="Exploded view of the locking components">
    <svg class="leaders" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M207 409L170 470H128"/><path d="M414 324L414 447H478"/><path d="M511 351L590 414H721"/>
+    <path d="M191.5 434.8L170 470H128"/><path d="M414 368.2L414 447H478"/><path d="M529 365L590 447H721"/>
    </svg>
-   <button class="pin p1" aria-pressed="true" data-pin="0">1</button><button class="pin p2" aria-pressed="false" data-pin="1">2</button><button class="pin p3" aria-pressed="false" data-pin="2">3</button>
+   <svg class="leaders shortLeads" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M176.4 408H119"/><path d="M414 368.2L414 420H478"/><path d="M528.8 365.2L590 420H721"/>
+   </svg>
+   <button aria-controls="lockDescription" class="pin p1" aria-pressed="true" data-pin="0">1</button><button aria-controls="lockDescription" class="pin p2" aria-pressed="false" data-pin="1">2</button><button aria-controls="lockDescription" class="pin p3" aria-pressed="false" data-pin="2">3</button>
   </div>
-  <div class="caption wrap" aria-live="polite"><strong id="pinName"></strong><p id="pinText"></p></div>
+  <div id="lockDescription" class="caption wrap" aria-live="polite" aria-atomic="true"><strong id="pinName"></strong><p id="pinText"></p></div>
  </section>
  <section class="motion" id="extension">
   <div class="fixedFrame">
    <div class="wrap motionTitle"><div><h2 data-en="Room to Grow">为成长预留空间</h2><p data-en="Scroll or drag to follow the collar as it turns and the stem as it advances.">滚动页面或拖动滑块，观察调整垫旋转与股骨髓针的轴向位移。</p></div>
-   <div class="readout"><output id="mm" aria-live="off">0.00</output><span>mm</span></div></div>
+   <div class="readout"><div class="turnCount"><output id="turns" aria-live="off">0.00</output><span id="turnUnit">圈</span></div><output id="mm" aria-live="off">0.00</output><span>mm</span></div></div>
    <div class="mechanism">
     <img id="firstFrame" loading="lazy" data-paper="opening.webp" width="1920" height="1080" alt="" draggable="false">
     <canvas id="stepImage" width="1920" height="1080" role="img" aria-label="初始锁定"></canvas>
+    <svg id="stemTravel" aria-hidden="true" viewBox="0 0 1920 1080" visibility="hidden">
+     <g transform="translate(1212 642) rotate(-4.888)">
+      <path class="origin" d="M0 14V119"/>
+      <path id="travelLine"/>
+      <path id="shoulderLine" d="M0 14V119"/>
+     </g>
+    </svg>
    </div>
    <div class="wrap controls">
     <div class="status"><strong id="stepName"></strong><button id="motionPlay" aria-pressed="false"><svg><use href="#play"/></svg><span data-en="Play sequence">播放演示</span></button></div>
-    <input aria-label="延长演示进度" type="range" id="slider" min="2180" max="3350" step="1" value="2180">
+    <input aria-label="延长演示进度" aria-describedby="travelNote" type="range" id="slider" min="2180" max="3350" step="1" value="2180">
     <div id="ticks"></div>
-    <div class="explain"><p class="note" data-en="Four turns at 2.5 mm each. The 10 mm displacement applies only to this demonstration.">每圈延长 2.5 mm。四圈共 10 mm，仅为本次演示位移，不代表最大行程。</p><button class="excerpt" data-film="motion"><svg><use href="#play"/></svg><span data-en="See motion in the film">观看影片片段</span></button></div>
+    <div class="explain"><p class="note" id="travelNote" data-en="The 10 mm of axial travel shown here illustrates the extension process only.">本段演示轴向位移为10 mm，仅用于说明延长过程。</p><button class="excerpt" data-film="motion"><svg><use href="#play"/></svg><span data-en="See motion in the film">观看影片片段</span></button></div>
    </div>
   </div>
  </section>
@@ -198,12 +212,16 @@
    <span id="studyCount"></span>
    <button id="nextStudy" aria-label="下一张"><svg><use href="#arrow"/></svg></button>
   </div>
+  <div id="studyTools" hidden>
+   <button id="studyTheme" type="button"></button>
+   <button id="studyLanguage" type="button"></button>
+  </div>
   <button id="fitPhoto" type="button" hidden><svg aria-hidden="true"><use href="#expand"/></svg><span data-en="Fit">全图</span></button>
   <button class="circle" id="closeViewer" aria-label="关闭"><svg><use href="#close"/></svg></button>
  </div>
  <video id="movie" playsinline controls preload="none" hidden></video>
  <div id="movieNotice"><span id="movieStatus" role="status" hidden></span><button id="startMovie" type="button" hidden></button></div>
- <div id="full" tabindex="0" hidden><img id="large" alt=""></div>
+ <div id="full" tabindex="0" hidden><span id="plateStatus" role="status"></span><img id="large" alt=""></div>
  <div id="studyTabs" role="group" aria-label="摄影图集" hidden>
  </div>
 </dialog>

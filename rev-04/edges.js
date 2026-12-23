@@ -6,7 +6,8 @@
   const dialog=$('#viewer'), photo=$('#large'), full=$('#full');
   const motion=$('#stepImage'), frame=$('#extension .fixedFrame');
   function surround(parent,subject,isMotion){
-    const plate=new Image(), canvas=document.createElement('canvas');
+    let plate=new Image();
+    const canvas=document.createElement('canvas');
     canvas.className='studioBorder';
     canvas.setAttribute('aria-hidden','true');
     parent.prepend(canvas);
@@ -18,11 +19,12 @@
       if(!box.width||!box.height||!r.width||!r.height||(!isMotion&&!subject.naturalWidth))return;
       const scale=Math.min(1,980/Math.max(box.width,box.height));
       const W=canvas.width=Math.round(box.width*scale), H=canvas.height=Math.round(box.height*scale);
-      const aspect=isMotion?16/9:subject.naturalWidth/subject.naturalHeight;
+      const spin=!isMotion&&subject.style.transform.includes('rotate(-90deg)');
+      const aspect=isMotion?16/9:spin?subject.naturalHeight/subject.naturalWidth:subject.naturalWidth/subject.naturalHeight;
       const w=Math.min(r.width,r.height*aspect)*scale,h=w/aspect;
       const tx=(r.x-box.x+r.width/2)*scale-w/2, ty=(r.y-box.y+r.height/2)*scale-h/2;
       let img=plate;
-      if(rotated){
+      if(rotated||spin){
         img=document.createElement('canvas');img.width=plate.height;img.height=plate.width;
         const c=img.getContext('2d');c.translate(0,img.height);c.rotate(-Math.PI/2);c.drawImage(plate,0,0);
       }
@@ -43,7 +45,7 @@
     }
     function update(){
       const mode=document.documentElement.dataset.theme;
-      const src=subject.dataset.packed || subject.getAttribute('src')||'';
+      const src=subject.dataset.asset||subject.getAttribute('src')||'';
       if(!isMotion&&(!dialog.open||!src.startsWith(mode+'/')||dialog.classList.contains('jointViewer')||full.hidden)){
         canvas.hidden=true;url='';return;
       }
@@ -51,14 +53,21 @@
       const next=mode+'/studio/'+(isMotion?'extension.webp?v=r6-31a31e3099':src.split('/').pop());
       if(next===url){fit();return}
       canvas.hidden=true;url=next;
-      plate.onload=fit;plate.src=url;
+      plate=new Image();plate.onload=fit;plate.src=url;
     }
     const resize=new ResizeObserver(fit);resize.observe(subject);resize.observe(parent);
     if(isMotion){
       new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
       update();
     }else{
-      subject.addEventListener('load',update);
+      full.addEventListener('load',e=>{if(e.target===subject)update()},true);
+      full.addEventListener('platechange',e=>{
+        resize.unobserve(subject);
+        subject=e.detail.img;plate=e.detail.sky;
+        rotated=e.detail.path.includes('/portrait/');
+        url=document.documentElement.dataset.theme+'/studio/'+e.detail.path.split('/').pop();
+        resize.observe(subject);fit();
+      });
       // Align the matching empty plate with the displayed photo, including
       // the initial portrait crop, pinch gestures and drag-to-pan updates.
       let repaint=0;

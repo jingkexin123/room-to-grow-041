@@ -82,3 +82,64 @@
   #bar[aria-busy=true]::after{animation:jointWaiting .9s ease-in-out infinite alternate}
   @keyframes jointWaiting{from{opacity:.12}to{opacity:.55}}
 }
+
+/* REV-07. Alpha coverage union for 374 source frames plus 6 high-resolution stills.
+   The small lossless map opens only empty studio. Every photographed product
+   pixel (including antialiasing) is in the fully opaque region. */
+#joint .jointSticky .jointImage{
+  mask:url("data:image/webp;base64,UklGRnoEAABXRUJQVlA4TG0EAAAv38FPEHcQEQKBFM7QEWMYSNW2PYujNOQA9g8/Co3DIrHIWmTsSCwydiV2JBaHRuH7ewAM27NY+pFy8TTTioj+Q4IkuW0zCij5jpAz9hYMeKuVW9q/cd2mQv1/+ybF6/1diHO6fHfmx99/aLruFo5qlq9eztevXqo5HBmy0KVLZJQPt2byMRxp4zAn7cMRZ2ScLrdb6khJjf6QBNYItjpweb2/A0ZqBPNCZgNLjUJeyGxgqXEWinQJMaxGUhvT4gwxUuOMF7Kym9VIsloOWZkiNpJ4wSpTiEE1VoaMli6hpY2RQTXOnJFTzVRPtEzFFrh0HayRVEdbwArAGitdsgWsAK1xZjWvkcRrFG4wzrASaRkyWqZiA1xdyeHqSm4UcnUlh7arZuGaeaZ96hJ5ChdyHcsldGiZCnkdCiZ0aI/UtJoX2iPL64gWZ2jP/NHGtGcq6hJahiyAz5z3WTizKavQSXsy6kgKq9DJR2JYhV35QMaQhS5TISxD2YSOrAyFFTrNAgybsJOVZWwDf+jSJbQMWegyFTJgB/5mAQZW6JyvbDhDSxuL6lA4oSPyGWAH/nwkhtVZSXs8JPNWdEKHljqiFe7O0ArZNqalS2iF7JBJhCwt5QPtwJ+PeAM/Pml/cxY65yut0KlmYKeBbmqD12kI3amcOqJNdIY2sY0libxOAx20hcqQSVo6oSMxvvGEjqRXOqEjUXV0QuddGwkQSTadsHsvmxCJ6w0qZJsFEYmm4xSy5QMjgq3xhPu6yGFkPcLIaoSWaqalWSBZzYREINoxjZW0pyUfQ5fy4WuWIftuRZdwk4/IoPr8ac8M6Tzs6UIJrW9mNS+wPvDr/R0sU7E+LckL7bRzNfNCKetYC7M6IicfYYd9lfa8MO5VsA7tXoynCyWohZnV9EBmrhaivDBmohaiVsNTzYCRd2E0GUgLUWdosVoA7Ekw8pEvAksb8550C5apULBncR0yWpyhveyD1SJoLxPXLGyjvgzay1qer2yX4ZUBG1HVzPcatDCzWgjaa1ic4V2FhpRgXFVJG9NideCuSsqZT8QyQsNw2ZV1BMtUKNhlV7YxLVZvoJqhsjdBli0tRJmyYXFmE/mItITQjYBlYxaiVm+Fa4XGmIVoHW2Gq6UsRJ3xAJXG2VKI0rQ+gNI4mwpRmtYHMHEvwLaqmllaP8C2qnxAaT0B26p8hG1V2vO0HoQ7SkHmaUOcetuHcgdxy7yFOQoUjx9CmZnzNfaTvIW/zinewu9GIG/h9T8mg7X/Ib9iBNug/aJNhdrd7XQ5fkWHMmy0sdolFIrOp7Rn+Zgf8/SA65MPHxkJevQt7HmBjah8PMoKhVDfDdk+OV0Obtjfp9ChDTTLoclYWKEzZHuFNlDNBMIdwzntkt3CKmXz8ShdQkYDzZmdCrtjC8A6SVOxUygCDJPTbbxXYccqZav54CbZdwqrlC0f3mAD+XhwM3X7FHYHF6CdmnSGli7ZpbCjCFDs/Wc1Lc7sU8iyStlqDl3Kh+NGAQA=") 12% 50%/cover no-repeat;
+}
+#joint .jointSticky .jointImage::after{content:none}
+@media (min-width:721px) and (max-aspect-ratio:6/5), (max-width:720px) and (min-height:541px), (max-width:720px) and (orientation:portrait) {
+  #joint .jointSticky .jointImage{mask-position:50% 50%}
+}
+/* The open description follows its part name, including on narrow screens.
+   Reserve one caption, so different lengths don't move the section title. */
+#joint .detailList{
+  --line:clamp(16px,1.25vw,23px);
+  --row:clamp(56px,5.3vw,104px);
+  display:flex;flex-direction:column;
+  min-height:calc(3 * var(--row) + 5.9 * var(--line));
+}
+#joint .detailList button{
+  min-height:var(--row);padding-block:0;
+  border-bottom:0
+}
+#joint .detailList p{
+  margin:0 0 1em;max-width:100%;
+  font-size:var(--line);line-height:1.6
+}
+#joint .detailList>div:not(.chosen) p{display:none}
+@media(max-width:720px) and (orientation:portrait), (max-width:720px) and (min-height:541px) {
+ #joint .jointSticky{--gate:min(84vw,44svh)}
+ #joint .jointText{padding:0}
+ #joint .detailList{--line:16px;--row:clamp(46px,7svh,66px)}
+ #joint .jointImage+.wrap{margin-top:auto;margin-bottom:auto}
+}
+@media(max-height:780px) and (orientation:portrait) {
+ #joint .jointSticky{--gate:min(75vw,40svh)}
+ #joint .detailList{--line:15px;--row:clamp(44px,6.8svh,56px)}
+}
+@media(max-height:570px) and (orientation:landscape) {
+ #joint .jointText{padding:0}
+ #joint .detailList{--line:clamp(12px,1.65vw,15px);--row:clamp(42px,11svh,54px)}
+ #joint .detailList p{line-height:1.42}
+}
+@media(min-width:2560px){
+ #joint .detailList{--line:clamp(24px,.92vw,42px);--row:clamp(94px,3.6vw,160px)}
+}
+@media (max-width:720px) and (orientation:portrait), (max-width:720px) and (min-height:541px) {
+ /* The macro is cropped by the lens at the base of the stem. A single
+    hairline at the frame boundary keeps its end distinct from a cut face. */
+ #joint .jointSticky::after{
+   content:"";position:absolute;inset-inline:0;top:var(--gate);
+   border-top:1px solid var(--rule);pointer-events:none
+ }
+ @supports (position-anchor:--joint-title) {
+   #joint .jointText h2{anchor-name:--joint-title}
+   #joint .zoom{
+     position-anchor:--joint-title;top:anchor(center);right:var(--gutter);
+     translate:0 -50%
+   }
+ }
+}

@@ -1,0 +1,94 @@
+/* Keep the image and all three leaders in the same 16:9 coordinate system.
+   Anchors meet the measured alpha contour at the rim of each fastener. */
+#assembly{
+  --lead:#c1d7e7;--selected:#f1f8ff;--selected-ink:#0b1c2a;
+  --button:#162a3a;--rollover:#314e65;--halo:#c5e1f32e;
+  --line:rgb(192 217 233/.27);--pin-size:clamp(44px,3.45vw,72px);
+  overflow-anchor:none
+}
+[data-theme=day] #assembly{
+  --lead:#294859;--selected:#102e40;--selected-ink:#f3f8fc;
+  --button:#e0ebf4;--rollover:#f5faff;--halo:#12364b26;
+  --line:rgb(26 55 77/.29)
+}
+#assembly .leaders{stroke:var(--lead);stroke-width:1.6;opacity:1;pointer-events:none}
+#assembly .p3{top:79.47%}
+#assembly .shortLeads{display:none}
+#assembly .leaders path.active{stroke:var(--selected);stroke-width:2.2}
+#assembly .pin{
+  width:var(--pin-size);height:var(--pin-size);
+  border:1.5px solid var(--lead);font-weight:500;
+  color:var(--selected);background:var(--button);box-shadow:none;
+  font-size:clamp(17px,1.28vw,30px);
+}
+@media(hover:hover){
+  #assembly .pin:hover{border-color:var(--selected);background:var(--rollover);box-shadow:0 0 0 4px var(--halo)}
+}
+#assembly .pin[aria-pressed=true]{
+  color:var(--selected-ink);background:var(--selected);
+  border-color:var(--selected);box-shadow:0 0 0 5px var(--halo)
+}
+#assembly .pin:focus-visible{outline:2px solid var(--selected);outline-offset:6px}
+@media(prefers-reduced-motion:no-preference){
+  #assembly .pin{transition:color .18s,background-color .18s,border-color .18s,box-shadow .18s}
+  #assembly .leaders path{transition:stroke-width .18s,stroke .18s}
+}
+#assembly .caption{
+  border-top:1px solid var(--line);
+  padding-block:clamp(16px,1.5vw,42px) max(24px,1.6vw,var(--bottom));
+  min-height:0;position:relative;
+}
+#assembly .caption strong{line-height:1.3;font-weight:550}
+#assembly .caption p{line-height:1.5;text-wrap:pretty}
+@media(min-width:721px) and (min-aspect-ratio:6/5){
+  #assembly{padding:0;min-height:calc(100svh - var(--bar))}
+  #assembly .intro{
+    position:absolute;top:clamp(1.8vw,calc(50svh - 26vw),4.4vw);
+    left:66.5%;width:30%;display:block;margin:0;z-index:1
+  }
+  #assembly .intro h2{font-size:3.5vw}
+  :lang(en) #assembly .intro h2{font-size:2.96vw;white-space:nowrap}
+  #assembly .intro p{margin:.62em 0 0;width:100%;font-size:clamp(13px,1.16vw,30px);line-height:1.5}
+  #assembly .diagram{margin:clamp(-6.5vw,calc(100svh - var(--bar) - 56.5vw),0px) 0 -6.1vw}
+  #assembly .caption{width:85.3%;display:grid;grid-template-columns:31% 1fr;gap:3vw;padding-block:1vw max(1vw,var(--bottom))}
+  #assembly .caption strong{font-size:clamp(16px,1.67vw,48px)}
+  #assembly .caption p{font-size:clamp(14px,1.24vw,36px);margin:0}
+}
+@media(max-aspect-ratio:6/5), (max-width:920px) and (orientation:portrait) {
+  #assembly{padding:clamp(28px,5.5svh,90px) 0 0}
+  #assembly .intro{display:block;position:static;width:var(--rail);margin-inline:auto}
+  #assembly .intro p{margin-top:.8em;width:100%;max-width:31em}
+  #assembly .diagram{margin:clamp(14px,3svh,50px) 0 0}
+  #assembly .caption{display:block;padding-block:clamp(14px,3svh,40px) max(3.5svh,var(--bottom));min-height:10em}
+  #assembly .caption p{margin:.54em 0 0}
+}
+@media(max-width:720px) and (orientation:portrait){
+  #assembly .diagram{width:132%;margin-left:-7%;margin-bottom:1.2svh}
+  #assembly .caption strong{font-size:clamp(19px,5.3vw,27px)}
+}
+@media(max-height:680px) and (orientation:portrait){
+  #assembly{padding-top:3svh}
+  #assembly .intro p{margin-top:.4em}
+  #assembly .diagram{margin-top:1.5svh}
+  #assembly .caption{min-height:0}
+}
+/* Shallow landscape windows use an extra row of native-image anchors.
+   Leave an uninterrupted view of all five fasteners and the collar. */
+@media(min-aspect-ratio:19/10), (max-height:570px) and (orientation:landscape) {
+  #assembly{padding:0}
+  #assembly .intro{position:absolute;top:1.05vw;left:72%;width:24%;margin:0;z-index:1}
+  #assembly .intro h2{font-size:3vw;white-space:nowrap}
+  :lang(en) #assembly .intro h2{font-size:2.65vw}
+  #assembly .intro p{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #assembly .diagram{width:100%;margin:clamp(-12.35vw,calc(100svh - var(--bar) - 52.25vw),-5vw) 0 -10.1vw}
+  #assembly .leaders{display:none}
+  #assembly .shortLeads{display:block}
+  #assembly .p1{top:72.53%;left:11.9%}
+  #assembly :is(.p2,.p3){top:74.67%}
+  #assembly .caption{
+    display:grid;grid-template-columns:30% 1fr;column-gap:2vw;
+    padding-block:.6vw max(.6vw,var(--bottom));min-height:0;border:0
+  }
+  #assembly .caption strong{font-size:clamp(15px,1.88vw,44px)}
+  #assembly .caption p{font-size:clamp(13px,1.55vw,26px);line-height:1.35;margin:0}
+}
