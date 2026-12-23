@@ -1688,13 +1688,38 @@
     showStudy(key);
   }
   const assembly=$('#assemblyPhoto'), modes=all('[data-sleeve]');
+  // A split photograph may have no src yet when its tab is pressed.
+  // Join its download before asking WebKit to decode the displayed node.
+  // If the studio changes mid-flight, follow the same choice in the new light.
+  async function preparePaper(img,current){
+    img.loading='eager';
+    while(current()){
+      ensureImage(img);
+      const path=img.dataset.asset;
+      try{
+        const source=await photoSource(path,null,0);
+        if(!current())return false;
+        if(path!==img.dataset.asset)continue;
+        if(source instanceof Blob&&img.dataset.packed!==path){
+          delete img.dataset.asset;ensureImage(img);
+        }
+        await img.decode();
+        if(path===img.dataset.asset)return current()&&img.naturalWidth>0;
+      }catch{
+        if(!img.dataset.asset||img.dataset.asset===path)return false;
+      }
+    }
+    return false;
+  }
   let composition=0;
   modes.forEach(b=>b.onclick=async()=>{
     const serial=++composition;
     const img=assembly.querySelector(b.dataset.sleeve==='complete'?'img:first-child':'img:nth-child(2)');
-    ensureImage(img);img.loading='eager';
-    try{await img.decode()}catch{return}
+    assembly.setAttribute('aria-busy','true');
+    const ready=await preparePaper(img,()=>serial===composition);
     if(serial!==composition)return;
+    assembly.removeAttribute('aria-busy');
+    if(!ready)return;
     modes.forEach(t=>t.setAttribute('aria-pressed',String(t===b)));
     assembly.dataset.photo=b.dataset.sleeve;
     assembly.setAttribute('aria-labelledby',b.id);
@@ -1894,9 +1919,7 @@
     const pair=$('.plateCompare'),state=b.dataset.state;
     pair.dataset.waiting=state;
     const img=$('[data-photo="'+state+'"] img');
-    ensureImage(img);img.loading='eager';
-    await img.decode().catch(()=>null);
-    if(pair.dataset.waiting!==state||!img.naturalWidth)return;
+    if(!await preparePaper(img,()=>pair.dataset.waiting===state))return;
     pair.dataset.show=state;
     all('[data-state]').forEach(t=>t.setAttribute('aria-pressed',String(t===b)));
   });
