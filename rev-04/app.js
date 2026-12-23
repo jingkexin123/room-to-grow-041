@@ -1568,6 +1568,20 @@
       if(entry.blob)URL.revokeObjectURL(entry.blob);
     }
   }
+  // A direct studio or portrait file may transiently fail independently
+  // of its paired image. Do not commit either half before both decode.
+  async function decodePlate(image,signal){
+    const url=image.src;
+    for(let n=0;;n++){
+      try{await image.decode();return}
+      catch(error){
+        if(n===2||signal.aborted||url.startsWith('blob:'))throw error;
+        await new Promise(done=>setTimeout(done,n?950:280));
+        if(signal.aborted)throw new DOMException('Cancelled','AbortError');
+        image.src=url+'&retry='+(n+1);
+      }
+    }
+  }
   function loadPlate(aim,mode=theme,priority=0){
     const path=platePath(aim,mode);
     if(plates.has(path))return plates.get(path).ready;
@@ -1586,7 +1600,7 @@
         entry.blob=URL.createObjectURL(source);
       }
       img.src=entry.blob||source;
-      await Promise.all([img.decode(),sky.decode()]);
+      await Promise.all([decodePlate(img,stop.signal),decodePlate(sky,stop.signal)]);
       if(stop.signal.aborted)throw new DOMException('Cancelled','AbortError');
       return {path,img,sky};
     })().catch(error=>{
